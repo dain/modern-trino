@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Benchmarks | Modern Trino</title>
+  <meta name="description" content="Compare SQL engines from a single machine to 10 TB on eight workers. Explore timings, CPU, memory and SQL for individual queries.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Modern Trino">
+  <meta property="og:title" content="Trino benchmarks">
+  <meta property="og:description" content="Compare SQL engines on TPC-H, TPC-DS and ClickBench. Explore individual queries, CPU time and memory use, or download the results.">
+  <meta property="og:image" content="https://dain.github.io/modern-trino/assets/modern-trino-rabbit.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Trino rabbit centered between curved pink and navy stripes.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://dain.github.io/modern-trino/assets/modern-trino-rabbit.png">
+  <link rel="image_src" href="https://dain.github.io/modern-trino/assets/modern-trino-rabbit.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/trino-stripes-icon.png">
+  <link rel="icon" href="assets/trino.svg">
+  <link rel="preload" href="assets/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=2bce4878">
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('trino-v2-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') } catch {}</script>
+  <link rel="stylesheet" href="benchmarks.css?v=a3033d80">
+  <script defer src="app.js?v=9557cb56"></script>
+  <script defer src="benchmarks.js?v=6396f541"></script>
+  <script defer src="analytics.js?v=9b31a752"></script>
+</head>
+<body data-page="benchmarks">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap mast">
+    <a class="brand" href="index.html" aria-label="Modern Trino home"><img src="assets/trino.svg" width="31" height="46" alt="">Trino</a>
+    <nav aria-label="Primary" id="menu">
+      <a href="index.html">Overview</a>
+      <a href="benchmarks.html" aria-current="page">Benchmarks</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="configuration.html">Configuration</a>
+      <a href="about.html">About</a>
+    </nav>
+    <div class="tools">
+      <a class="repo" href="https://github.com/trinodb/trino/issues/33101" aria-label="Tracking issue #33101 for Trino engine modernization on GitHub" title="Trino engine modernization #33101"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.4-1.34-1.77-1.34-1.77-1.09-.74.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.08 1.83 2.82 1.3 3.51.99.11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.4 11.4 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.3c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg>Tracking issue</a>
+      <button class="icon" id="theme" aria-label="Use dark theme"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path class="moon" d="M21 14A9.3 9.3 0 0 1 10 3a9.25 9.25 0 1 0 11 11Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g></svg></button>
+      <button id="toggle" class="icon" aria-label="Navigation" aria-expanded="false" aria-controls="menu"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap">
+<div class="byline">
+  <span>Experimental work by <a href="https://github.com/dain/trino" aria-label="Dain Sundstrom’s Trino repository on GitHub" title="Dain’s Trino repository on GitHub">Dain Sundstrom<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.4-1.34-1.77-1.34-1.77-1.09-.74.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.08 1.83 2.82 1.3 3.51.99.11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.4 11.4 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.3c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a></span>
+  <a href="https://www.linkedin.com/in/dainsundstrom/" aria-label="LinkedIn profile for Dain Sundstrom" title="Dain Sundstrom on LinkedIn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M1.77 0h20.46A1.77 1.77 0 0 1 24 1.77v20.46A1.77 1.77 0 0 1 22.23 24H1.77A1.77 1.77 0 0 1 0 22.23V1.77A1.77 1.77 0 0 1 1.77 0ZM5.34 3.29a2.06 2.06 0 1 0 0 4.12 2.06 2.06 0 0 0 0-4.12ZM3.56 8.98h3.56v11.46H3.56ZM9.35 8.98h3.41v1.57h.05c.47-.9 1.63-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35Z"/></svg></a>
+</div>
+<div class="intro">
+  <h1>Benchmarks</h1>
+  <button type="button" id="section-toggle" aria-controls="section-list" aria-expanded="false" hidden>On this page</button>
+</div>
+<div class="book">
+  <aside><nav id="section-list" aria-label="On this page">
+    <a href="#single">Single machine</a><a href="#queries">Individual queries</a>
+    <a href="#clusters">SF1000 clusters</a><a href="#cluster-queries">Cluster queries</a><a href="#storage">Local cache and S3</a>
+    <a href="#sf10000">10 TB on eight workers</a>
+    <a href="#memory">Memory and GC</a><a href="#layouts">Shared improvements</a><a href="#method">Methodology</a><a href="#raw">Raw data and prompts</a>
+  </nav></aside>
+  <article>
+<section id="single">
+  <div class="spread"><h2>Single machine</h2><a href="#raw">Raw data</a></div>
+  <p>Modern Trino finished every query faster than Trino 484 on both processors. The Graviton5 run used my December 31 build. The Intel run used the December 30 build. Each ran 22 TPC-H, 103 TPC-DS and 43 ClickBench queries with a fixed 128 GiB G1 heap, transparent huge pages and Parquet files in memory.</p>
+  <p>On Graviton5 the sum of 168 query medians fell from 343.85 s on Trino 484 to 49.00 s on my build, a 7.02× speedup. Compared with my previous build, ClickBench Q40 improved from 110 to 77 ms. TPC-DS q23a and q23b each went from about one second to two. Both plans changed. I replaced a 10% selectivity estimate chosen for q23 with the general 33% estimate and changed how the optimizer handles grouping. I haven’t isolated the cause of the slowdown.</p>
+  <div id="single-chart"></div><noscript>Charts need JavaScript. <a href="#raw">Download the measurements</a>.</noscript>
+  <p class="note"><span id="engine-context"></span> <a id="clickbench-link" href="#clickbench-comparison" hidden>Q29, Q30 and the geometric mean</a> <a href="#build-notes">Builds and host differences</a></p>
+  <details id="clickbench-comparison"><summary>ClickBench on Iceberg and the effect of Q29 and Q30</summary>
+    <p>On Graviton5, Modern had the lower total. ClickHouse 26.12.7.8 won 34 of 43 queries on the original files and had the lower geometric mean on both layouts. Remove Q29 and Q30 and ClickHouse also wins on total time.</p>
+    <table><caption>Same Iceberg files per layout on r9g.8xlarge</caption>
+      <thead><tr><th scope="col">Engine and files</th><th scope="col">All 43<br>(s)</th><th scope="col">Without Q29, Q30<br>(s)</th><th scope="col">Geo. mean<br>(ms)</th></tr></thead>
+      <tbody>
+      <tr><th scope="row">Modern, original</th><td>7.54</td><td>6.54</td><td>98.1</td></tr>
+      <tr><th scope="row">ClickHouse, original</th><td>8.33</td><td>5.19</td><td>75.2</td></tr>
+      <tr><th scope="row">Modern, sorted</th><td>7.28</td><td>6.31</td><td>89.7</td></tr>
+      <tr><th scope="row">Modern, sorted, warm</th><td>7.15</td><td>6.16</td><td>82.5</td></tr>
+      <tr><th scope="row">ClickHouse, sorted</th><td>9.06</td><td>4.85</td><td>73.3</td></tr>
+      </tbody>
+    </table>
+    <p>The sorted and extra warm-up tests used the December 30 build in fresh processes. Globally sorting the <code>t2m</code> table required an unmerged clustering change. Uneven file sizes slow ClickHouse on Q29.</p>
+    <p>The extra coordinator warm-up ran 500 short queries outside the benchmark in about 8 seconds without reading any <code>hits</code> rows. ClickHouse had no equivalent warm-up. After that warm-up, Modern won 13 of 43 queries on sorted data. In a separate loop after JIT compilation, Q01 took 2.44 ms on Modern and 2.5 ms on ClickHouse.</p>
+    <p><strong>Q06 computes <code>COUNT(DISTINCT SearchPhrase)</code>.</strong> ClickHouse’s <code>uniqExact(SearchPhrase)</code> stores a 128-bit hash for each distinct string without comparing the original bytes. The chance of a collision is negligible, but a collision would count two search phrases as one. Trino compares the string bytes.</p>
+    <a href="data/clickbench.json" download>Download all ClickBench runs (JSON)</a>
+  </details>
+  <details id="engine-settings"><summary>Engine settings and result differences</summary>
+    <p>DuckDB 2.0.1, DataFusion 56.0 and Polars 2.2.0 read Parquet directly. Trino, StarRocks 4.2.1, Apache Doris 4.2.0 and Presto C++ 0.300 used Iceberg.</p>
+    <p>ClickHouse 26.12 read the same files directly and through Iceberg. Iceberg supplied table statistics and completed all three suites. The overview shows the faster complete run for each suite.</p>
+    <p>StarRocks used its default 16 threads per fragment. With <code>pipeline_dop=32</code>, its total fell from 88.5 to 81.0 s. TPC-H took 30.3 s, TPC-DS 38.4 s and ClickBench 12.3 s.</p>
+    <p>Polars used its streaming engine. The DataFrame versions took 22.8 s on TPC-H and 12.3 s on ClickBench. Both interfaces overflowed the sum on Q30. The Q29 regex needed a change to match newlines on StarRocks and Doris. The revised result matched at full scale on StarRocks and on a sample for Doris.</p>
+    <p>Presto C++ with Velox used the Presto project’s published 32-vCPU settings. Defaults took 357.5 s across the three suites. Eleven queries needed wider decimals before division.</p>
+  </details>
+  <details><summary>Snowflake results from ClickHouse and ClickBench</summary>
+    <p>ClickHouse ran the <a href="https://clickhouse.com/blog/tpc-h-clickhouse-cloud-vs-snowflake-databricks-bigquery-redshift">TPC-H comparison</a>. Matt Neglay <a href="https://github.com/ClickHouse/ClickBench/pull/1206">submitted the ClickBench results</a> to the public leaderboard. Both sources used Snowflake’s native storage. The estimated capacity of a Medium warehouse is 32 vCPUs. Hardware, cache state and timing rules differ from the Trino tests.</p>
+    <div id="external"></div>
+  </details>
+</section>
+<section id="queries">
+  <div class="spread"><h2>Individual queries <small class="scale"></small></h2><a href="#raw">Raw data</a></div>
+  <div id="single-explorer" class="explorer"></div>
+</section>
+<section id="clusters">
+  <div class="spread"><h2 id="sf1000">Distributed runs at SF1000</h2><a href="#raw">Raw data</a></div>
+  <div id="shape-pick" class="controls"><div id="workload"></div><div id="build"></div></div>
+  <p id="cluster-lead">On four workers, Trino 484 used a 100 GiB heap per worker. Modern Trino used 64 GiB in the tuned comparison and 100 GiB in the equal-heap comparison.</p>
+  <div id="cluster-chart"></div>
+  <p>On four workers, the 125 query medians add up to 219.3 s with the tuned heap and 230.8 s with equal heaps, against 788.6 s on Trino 484. Modern was faster on every query in both warm comparisons.</p>
+  <p class="note">All five engines ran on separate r9gd clusters. Modern and Presto C++ ran December 31, Trino 484 December 30, and StarRocks and Doris December 28. Presto C++ took 995.2 s across both suites. Its total includes <a href="#presto-cluster">one wrong row on TPC-DS q21</a>. I exclude that query from its win count.</p>
+  <p class="bench-links"><a href="#cluster-checks">Hosts, settings and checksums</a><a href="#run-notes">Builds and pass counts</a><a href="#direct-s3">S3 without a cache</a><a href="#heap-cache">Heap and NVMe reads</a><a href="#sf10000">10 TB results</a></p>
+  <details class="ch-note" id="clickhouse-1000">
+    <summary>ClickHouse coverage at 1&nbsp;TB</summary>
+    <p>I tested open-source ClickHouse 26.12.7.8 on the same Iceberg snapshots. ClickHouse Cloud and native MergeTree tables are outside this comparison. ClickHouse finished only part of each suite. The dash keeps those partial times out of the rankings.</p>
+    <p class="bench-links"><a href="?workload=tpch&amp;cpu=64&amp;build=latest&amp;cluster-shape=4-64-s3&amp;cluster-against=iceberg&amp;cluster-view=table#cluster-queries">Direct S3 TPC-H</a><a href="?workload=tpcds&amp;cpu=64&amp;build=latest&amp;cluster-shape=4-64-s3&amp;cluster-against=iceberg&amp;cluster-view=table#cluster-queries">Direct S3 TPC-DS</a><a href="?workload=tpch&amp;cpu=64&amp;build=latest&amp;cluster-shape=4-64-cached&amp;cluster-against=iceberg&amp;cluster-view=table#cluster-queries">Warm TPC-H</a><a href="?workload=tpcds&amp;cpu=64&amp;build=latest&amp;cluster-shape=4-64-cached&amp;cluster-against=iceberg&amp;cluster-view=table#cluster-queries">Warm TPC-DS</a></p>
+    <p><strong>How I distributed the work.</strong> In the 1 TB pilot, parallel replicas spread a scan across workers, but the multi-table joins I tried ran on the initiator. At both scales the preview distributed planner rejected remote execution of <code>ReadFromObjectStorage</code>. I used a <code>Distributed</code> table over worker views. Each worker read its share of the main input by file, using <code>cityHash64(_path) % N</code> for N workers. Each could read the other inputs in full. This setup has no general hash shuffle between workers and can repeat scans and joins.</p>
+    <p><strong>What finished.</strong> I tried all 125 queries directly on S3 with a 110-second limit. ClickHouse rejected 17 queries with correlated subqueries over remote tables. Six timed out and four ran out of memory. All 98 that finished ran again with the cache on. I prepared the cache only for queries that finished on S3. I didn’t measure a separate cache-filling pass.</p>
+    <table><caption>ClickHouse at 1 TB on four workers. Ratios and ClickHouse wins cover only matched queries.</caption>
+      <thead><tr><th scope="col">Reads</th><th scope="col">Finished</th><th scope="col">Matched</th><th scope="col">Ratio</th><th scope="col">Wins</th></tr></thead>
+      <tbody><tr><th scope="row">Direct S3</th><td>98/125</td><td>91/125</td><td>3.18×</td><td>1/91</td></tr><tr><th scope="row">Warm</th><td>98/125</td><td>76/125</td><td>2.12×</td><td>11/76</td></tr></tbody>
+    </table>
+    <p>The ratio is the geometric mean of ClickHouse time divided by Modern time. I compared the December 30 ClickHouse run with the December 31 Modern median for each matching query ID on a separate cluster of the same size using the tuned 64 GiB heap. The clients, query order and warm-ups differed.</p>
+    <p>All completed queries returned the expected row count. In each mode, six checksums differed. I counted a query only if its checksum matched and at least two workers read data. Direct reads required S3 traffic with no cache reads or fills. Warm reads had to come from worker caches with no S3 or initiator cache reads. The OS could serve those files from RAM. The explorer shows all queries and marks exclusions.</p>
+    <p>ClickHouse was faster on 11 of the 76 matched warm queries. In the separate <a href="#clickbench-comparison">single-machine ClickBench test</a> on Graviton5 it beat Modern on 34 of 43 queries on the original Iceberg files. <a href="data/clickhouse-cluster.json" download>Download the Iceberg results</a></p>
+  </details>
+  <details id="earlier-experiments">
+    <summary>Earlier experiments</summary>
+    <p>How does performance change when the same number of vCPUs is spread across more workers? These runs used earlier builds of Modern Trino.</p>
+    <div class="controls">
+      <label>Experiment
+        <select id="experiment">
+          <option value="tpcds-dec29-64">TPC-DS, 64 vCPUs</option>
+          <option value="tpcds-dec29-32">TPC-DS, 32 vCPUs</option>
+          <option value="tpch-dec29-64">TPC-H, 64 vCPUs</option>
+          <option value="tpch-dec29-32">TPC-H, 32 vCPUs</option>
+          <option value="tpcds-same-64">TPC-DS, 64 vCPUs, same build</option>
+        </select>
+      </label>
+    </div>
+    <p id="experiment-note"></p>
+    <div id="earlier-chart"></div>
+    <p class="note">Host speeds varied on the smaller workers. See the <a href="#cluster-checks">host measurements</a> and <a href="#run-notes">builds and pass counts</a>.</p>
+  </details>
+</section>
+<section id="cluster-queries">
+  <div class="spread"><h2>Cluster queries <small class="scale"></small></h2><a href="#raw">Raw data</a></div>
+  <div id="distributed-explorer" class="explorer"></div>
+</section>
+<section id="storage">
+  <div class="spread"><h2>Local cache and S3</h2><a href="#raw">Raw data</a></div>
+  <h3 id="direct-s3">Direct reads from S3</h3>
+  <p>With the file cache off, both Trino builds read directly from S3 on four r9gd.4xlarge workers. The servers warmed up on SF100 and planned each SF1000 query once before timing.</p>
+  <div id="direct-results" class="table-wrap" tabindex="0"></div>
+  <p class="note">The NVMe and S3 tests ran on different clusters. Modern used 64 GiB per worker and Trino 484 used 100 GiB. Presto C++ ran two TPC-H passes and one TPC-DS pass. Its total includes <a href="#presto-cluster">the q21 discrepancy</a>.</p>
+  <p class="note"><strong>† Different cache settings.</strong> On the same r9gd worker type, StarRocks took 179.8 s on TPC-H and 198.6 s on TPC-DS, less time than Modern in both cases. Doris took 204.4 s and 338.9 s. Both engines filled an empty cache as they read, so I kept those times separate from the cache-off comparison.</p>
+  <details id="s3-regressions"><summary>One TPC-H query crossed the regression threshold</summary>
+    <p>Modern took more than 5% and 0.3 seconds longer than Trino 484 on this query.</p>
+    <ul id="slower-queries"></ul>
+<p>TPC-H q06 took 1.71 s on Modern and 1.24 s on Trino 484. One slow pass accounted for the difference. TPC-DS q77, q25, q68 and q69 were also slower, each by less than 0.3 s.</p>
+  </details>
+  <h3>Cold and warm caches across engines</h3>
+  <p>On four workers, the first pass starts with empty local caches and reads from S3. Later passes can reuse data on local NVMe. The cache stays enabled throughout.</p>
+  <div id="storage-chart"></div>
+  <p class="note">Each engine ran one cold pass and two warm passes on four 16-vCPU workers at SF1000. The TPC-DS results come from the <a href="?workload=tpcds&amp;cpu=64&amp;build=same#earlier-experiments">earlier worker-count experiment</a>. The upstream Trino build has no matching cold pass.</p>
+  <div id="local-cache"><h3>Native Local Disk Cache</h3>
+    <p>The <a href="https://github.com/trinodb/trino/pull/33399">native cache plugin</a> can serve reads and accept writes during recovery. Modern Trino used it for the main NVMe comparisons. This separate test measured the <code>BlobCache</code> interface directly.</p>
+    <table><caption>Cold restart on an i8g.4xlarge with five million 64 KB pages on NVMe and an empty OS page cache.</caption>
+      <thead><tr><th scope="col">Measurement</th><th scope="col">Native</th><th scope="col">Alluxio</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Time to accept writes</th><td>1.3 s</td><td>566 s</td></tr>
+        <tr><th scope="row">Hit rate during recovery</th><td>100%</td><td>49%</td></tr>
+        <tr><th scope="row">Recovery complete</th><td>38 s</td><td>566 s</td></tr>
+        <tr><th scope="row">Heap used</th><td>30 MB</td><td>3,144 MB</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Recovery ended at the first full sweep for the native cache. For Alluxio, the test used the first successful write because the cache has no separate completion signal.</p>
+    <details><summary>Read performance, checksums and encryption</summary>
+      <p>The <code>fs.cache.page-protection</code> setting can add a CRC32C checksum or AES-256-GCM encryption to each 4 KiB block. The default is <code>NONE</code>.</p>
+      <p>A second test measured the updated read path. With page protection off, warm random read throughput was within 3% of Alluxio or faster in all 18 cases. At 64 threads, the 99th percentile for 8 KB reads from memory was 1.5 ms with the native cache and 27 µs with Alluxio.</p>
+    </details>
+  </div>
+  <details><summary>Local NVMe with a cold OS page cache</summary>
+    <p>With a growing 4–24 GiB heap on a c9gd.8xlarge, all three SF100 suites took 67.0 s with the normal page cache, 68.9 s after clearing it per suite and 72.3 s after clearing it per query. Timings exclude cache clearing.</p>
+    <p>With a fixed 24 GiB heap and cold reads per query, the range was 66.5–68.3 s. Both heap growth and heap capacity matter when comparing those runs with 128 GiB on r9g.</p>
+    <p>At the prices during the test, a normal run on c9gd cost $0.0318 on demand and $0.0141 on Spot. The r9g run cost $0.0319 and $0.0116 respectively. That made c9gd about 22% more expensive on Spot.</p>
+  </details>
+</section>
+<section id="sf10000">
+  <div class="spread"><h2>10 TB on eight workers</h2><a href="#ten-data">Raw data</a></div>
+  <p>Modern finished <strong>125 of 125 queries in every pass</strong> on eight r9gd.8xlarge workers with 256 vCPUs and 2 TiB of RAM. Modern had the lowest total and geometric mean in all six comparisons with Trino 484, StarRocks and Doris. With NVMe spill enabled, TPC-H q18 finished in <strong>112.0–116.8 s</strong>. Trino 484 and StarRocks ran out of memory. Doris finished q18 in 153.0 s with a warm cache. Across all 125 queries Modern took 818.2 s warm and 1,423.4 s on cold S3. The rankings below use only queries all four engines completed. On warm NVMe those comparisons cover 20 TPC-H and 102 TPC-DS queries. On cold S3 they cover 20 and 103 respectively.</p>
+  <div class="controls"><div id="ten-cache"></div></div>
+  <div id="ten-rankings" aria-live="polite"><noscript><a href="data/sf10000.json">Download the six comparisons</a></noscript></div>
+  <div id="ten-cold" hidden>
+    <h3>Why the results differ on S3</h3>
+<p>With the data caches off, Modern took <strong>620.9 s</strong> on the 20 common TPC-H queries, StarRocks 767.1 s, Doris 904.0 s and Trino 484 1,687.9 s. Each engine ran one pass. StarRocks ran out of memory on q05 and q18. Modern and Doris finished q18 in 116.8 s and 203.7 s.</p>
+<p>Compared with my previous build, Modern sent 47% fewer bytes through the exchange on TPC-H. The <a href="beyond.html#preshuffle">pre-shuffle filters</a> helped on large joins like q09, which took 46% less time on S3. They also added work on q12, which took 2.3 s longer on warm NVMe.</p>
+<p>Modern took 623.5 s for all 103 TPC-DS queries on S3. StarRocks took 1,061.8 s, Doris 1,547.9 s and Trino 484 2,035.4 s. On warm NVMe, Modern beat StarRocks on 71 of the 102 common queries.</p>
+    <p>Dynamic filters and <a href="internals.html#bloom">scan Bloom filters</a> let Modern skip row groups before reading them from S3. Modern read <strong>5,153 GiB</strong>, 34% less than StarRocks (7,813 GiB). Doris read 7,100 GiB and Trino 484 read 8,775 GiB.</p>
+  </div>
+  <details class="ch-note" id="clickhouse-10000">
+    <summary>ClickHouse coverage at 10&nbsp;TB</summary>
+    <p>I tested open-source ClickHouse 26.12.7.8 on the same Iceberg snapshots. ClickHouse Cloud and native MergeTree tables are outside this comparison. ClickHouse finished only part of each suite. The dash keeps those partial times out of the rankings.</p>
+    <p class="bench-links"><a href="?ten-cache=s3&amp;ten-suite=tpch&amp;ten-against=iceberg&amp;ten-view=table#ten-queries">Direct S3 TPC-H</a><a href="?ten-cache=s3&amp;ten-suite=tpcds&amp;ten-against=iceberg&amp;ten-view=table#ten-queries">Direct S3 TPC-DS</a><a href="?ten-cache=warm&amp;ten-suite=tpch&amp;ten-against=iceberg&amp;ten-view=table#ten-queries">Warm TPC-H</a><a href="?ten-cache=warm&amp;ten-suite=tpcds&amp;ten-against=iceberg&amp;ten-view=table#ten-queries">Warm TPC-DS</a></p>
+    <p><strong>How I distributed the work.</strong> In the 1 TB pilot, parallel replicas spread a scan across workers, but the multi-table joins I tried ran on the initiator. At both scales the preview distributed planner rejected remote execution of <code>ReadFromObjectStorage</code>. I used a <code>Distributed</code> table over worker views. Each worker read its share of the main input by file, using <code>cityHash64(_path) % N</code> for N workers. Each could read the other inputs in full. This setup has no general hash shuffle between workers and can repeat scans and joins.</p>
+    <p><strong>What finished.</strong> I tried all 125 queries directly on S3 with a 110-second limit. ClickHouse rejected 17 queries with correlated subqueries over remote tables. 16 timed out, seven ran out of memory and one hit the 75 GiB temporary file limit per host. Cache preparation then timed out for q38 and q87 and ran out of memory for q74. I skipped the warm run for those three queries. I prepared the cache only for queries that finished on S3. I didn’t measure a separate cache-filling pass.</p>
+    <table><caption>ClickHouse at 10 TB on eight workers. Ratios and ClickHouse wins cover only matched queries.</caption>
+      <thead><tr><th scope="col">Reads</th><th scope="col">Finished</th><th scope="col">Matched</th><th scope="col">Ratio</th><th scope="col">Wins</th></tr></thead>
+      <tbody><tr><th scope="row">Direct S3</th><td>84/125</td><td>80/125</td><td>3.01×</td><td>1/80</td></tr><tr><th scope="row">Warm</th><td>81/125</td><td>65/125</td><td>1.89×</td><td>13/65</td></tr></tbody>
+    </table>
+    <p>The ratio is the geometric mean of ClickHouse time divided by Modern time. I compared the December 30 ClickHouse run with the December 31 Modern median for each matching query ID on a separate cluster of the same size. The clients, query order and warm-ups differed.</p>
+    <p>All completed queries returned the expected row count. In each mode, three checksums differed. I counted a query only if its checksum matched and at least two workers read data. Direct reads required S3 traffic with no cache reads or fills. Warm reads had to come from worker caches with no S3 or initiator cache reads. The OS could serve those files from RAM. The explorer shows all queries and marks exclusions.</p>
+    <p>ClickHouse was faster on 13 of the 65 matched warm queries. On <a href="?ten-cache=warm&amp;ten-suite=tpcds&amp;ten-against=iceberg&amp;ten-view=table&amp;ten-query=q03#ten-queries">TPC-DS q03</a> it took 0.58 seconds against 1.17 for Modern. <a href="data/clickhouse-cluster.json" download>Download the Iceberg results</a></p>
+  </details>
+  <details id="ten-queries"><summary>Individual queries <small class="scale">SF10000</small></summary>
+    <div id="ten-explorer" class="explorer"></div>
+  </details>
+  <details id="ten-exclusions"><summary>Queries outside the totals</summary>
+    <p>On q18, Modern reserved about 119 GiB per worker. When memory ran high, the workers <a href="architecture.html#ten-terabytes">cut the query’s budget</a>, and it spilled 62–76 GiB across the cluster. Trino 484 had spilling off. Doris exceeded its limit while filling the cache. It finished q18 in 153.0 s warm and 203.7 s with the cache off. Neither Trino 484 nor StarRocks completed q18 in any measured pass.</p>
+    <p>StarRocks ran out of memory on TPC-H q05 in every pass and on TPC-DS q23b in both warm passes. It finished q23b both while filling the cache and with the cache off. The two Trino builds finished both queries every time.</p>
+    <div id="ten-spill"></div>
+    <div id="ten-missing"></div>
+    <div id="ten-finished"></div>
+  </details>
+  <details id="ten-resources"><summary>Query CPU and exchange traffic</summary>
+    <p>Across the six comparisons, Modern used <strong>24–44%</strong> of Trino 484’s query CPU. On warm NVMe it exchanged <strong>15%</strong> as many bytes on TPC-H and <strong>12%</strong> on TPC-DS.</p>
+    <div id="ten-cost"></div>
+    <p>These totals include work on every query, even the failed q18 attempts. The warm figures average the two Modern passes. Trino 484 ran one. Exchange bytes measure network input reported by Trino.</p>
+  </details>
+  <p class="bench-links"><a href="#ten-method">10 TB setup and result checks</a><a href="#ten-data">Timings and SQL</a></p>
+</section>
+<section id="memory">
+  <div class="spread"><h2>Memory and garbage collection</h2><a href="#raw">Raw data</a></div>
+  <h3 id="small-heap">SF100 on a 16 GiB heap</h3>
+  <p>In a separate December 30 test with the batch compiler off, Modern Trino finished all 168 queries in <strong>58.99 s</strong> on one r9g.8xlarge with <code>-Xms4G -Xmx16G</code>. Peak RSS reached <strong>18.62 GiB</strong> on TPC-DS q79. No query failed or spilled.</p>
+  <div id="heap-times"></div>
+  <p id="budgets" class="note">Against that build’s 128 GiB run, the smaller heap added 18% to elapsed time. Modern still ran 5.83× faster than Trino 484 with a fixed 128 GiB heap. <a href="internals.html#memory">How memory budgets and spill work</a></p>
+  <h3 id="rss">Peak resident memory by engine</h3>
+  <p>Each bar shows the highest process RSS in the suite. The test reset Linux <code>VmHWM</code> before each query. RSS includes memory outside the Java heap.</p>
+  <div id="memory-chart"></div>
+  <p class="note">Both Trino builds used a fixed 128 GiB heap. An earlier Modern Trino build used a growing 4–16 GiB heap. StarRocks and Doris kept their decompressed page caches. Their bars and Presto’s exclude separate coordinators that peaked at 1.8, 6.9 and 3.6 GiB respectively. Trino ran in one JVM.</p>
+  <details id="single-heaps"><summary>Fixed and growing heaps on a single machine</summary>
+    <p>A separate single-machine JDK 25 test ran all three suites in one process and adjusted the times for host speed. Trino’s Docker <code>jvm.config</code> sets equal initial and maximum heap percentages and 32 MB G1 regions. The fixed runs set <code>-Xms</code> equal to <code>-Xmx</code> and added <code>AlwaysPreTouch</code>. The growing runs started at 4 GiB.</p>
+    <table><caption>Time for all three suites, in seconds</caption><thead><tr><th>Heap</th><th>Growing G1</th><th>Fixed G1</th><th>Fixed ZGC</th></tr></thead><tbody>
+      <tr><th>16 GiB</th><td>72.8</td><td>66.8</td><td>69.6</td></tr>
+      <tr><th>24 GiB</th><td>71.6</td><td>64.8</td><td>66.6</td></tr>
+      <tr><th>128 GiB</th><td>—</td><td>58.0</td><td>61.3</td></tr>
+    </tbody></table>
+    <p>At 16 GiB both G1 runs peaked at 18.9 GiB RSS. Fixing the heap cut wall time by 9.5% at 24 GiB. Generational ZGC took 2.8–5.7% longer than fixed G1 at the same sizes. With growing heaps at 24 GiB, ZGC finished in 66.5 s, ahead of growing G1. It kept nearly all 24 GiB committed. At 16 GiB, fixed ZGC recorded 852 allocation stalls per pass.</p>
+  </details>
+  <h3 id="heap-cache">G1 and ZGC at SF1000</h3>
+  <p>Modern Trino ran TPC-H and TPC-DS on JDK 25 Generational ZGC without allocation stalls. ZGC used <strong>3.5–6.2% more query CPU</strong> than G1 on TPC-DS and the four-client mix. On TPC-H, NVMe reads per pass fell from 599 GB with 100 GiB G1 to 110 GB with 64 GiB G1 and 3 GB with ZGC.</p>
+  <table id="heap-throughput">
+    <caption>SF1000 on four r9gd.4xlarge workers. One client ran each full suite. Four clients ran a mix of 20 heavy queries.</caption>
+    <thead><tr><th scope="col">Heap per worker</th><th scope="col">TPC-H</th><th scope="col">TPC-DS</th><th scope="col">4 clients</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">G1, 100 GiB</th><td>131.0&nbsp;s</td><td>154.3&nbsp;s</td><td>179.5&nbsp;s</td></tr>
+      <tr><th scope="row">G1, 64 GiB</th><td>124.2&nbsp;s</td><td><strong>149.6&nbsp;s</strong></td><td><strong>176.4&nbsp;s</strong></td></tr>
+      <tr><th scope="row">ZGC, 48 GiB soft target</th><td><strong>123.8&nbsp;s</strong></td><td>153.3&nbsp;s</td><td>182.0&nbsp;s</td></tr>
+    </tbody>
+  </table>
+  <p id="heap-pauses">With four clients, ZGC kept pauses at or below <strong>0.07 ms</strong> and returned <strong>73–81 GiB</strong> to Linux in 45 idle seconds. Query p95 didn’t improve. <a href="configuration.html#worker-heap">See the memory trace and JVM settings</a>.</p>
+  <details><summary>Disk reads, pauses and query latency</summary>
+    <table id="heap-results">
+      <caption>TPC-H medians of four passes per setting. NVMe reads and Linux page cache cover all four workers.</caption>
+      <thead><tr><th scope="col">Heap per worker</th><th scope="col">Elapsed</th><th scope="col">NVMe read</th><th scope="col">Page cache</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">G1, 100 GiB</th><td>131.0 s</td><td>599 GB</td><td>71 GiB</td></tr>
+        <tr><th scope="row">G1, 64 GiB</th><td>124.2 s</td><td>110 GB</td><td>219 GiB</td></tr>
+        <tr><th scope="row">ZGC, 48 GiB soft target</th><td>123.8 s</td><td>3 GB</td><td>275 GiB</td></tr>
+      </tbody>
+    </table>
+    <p>ZGC pauses totaled about 8 ms per worker per two-pass TPC-H block, 2 ms per TPC-DS pass and 11–13 ms per four-client run. With four clients, G1 averaged 5.4 s at 100 GiB and 7.0 s at 64 GiB.</p>
+    <table id="heap-latency">
+      <caption>Four clients. The longest pause is the maximum across all workers and both runs. Query p95 covers 40 executions per setting.</caption>
+      <thead><tr><th scope="col">Heap per worker</th><th scope="col">Longest pause</th><th scope="col">Query p95</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">G1, 100 GiB</th><td>214.32&nbsp;ms</td><td>96.9&nbsp;s</td></tr>
+        <tr><th scope="row">G1, 64 GiB</th><td>312.51&nbsp;ms</td><td>97.7&nbsp;s</td></tr>
+        <tr><th scope="row">ZGC, 48 GiB soft target</th><td>0.07&nbsp;ms</td><td>103.0&nbsp;s</td></tr>
+      </tbody>
+    </table>
+    <p>Compared with 64 GiB G1, the median change in query time across 103 TPC-DS queries was +1.5% with ZGC. CPU-bound q50 took 5.18 s with ZGC and 4.56 s with G1.</p>
+  </details>
+  <details id="heap-settings"><summary>Pass counts, JVM settings and measurements</summary>
+    <p>The main comparison used fixed G1. Only the Modern Trino workers changed <a href="configuration.html#worker-heap">JVM settings</a> in these tests. The coordinator kept G1. Each test ran 100 GiB G1, 64 GiB G1 and ZGC, then repeated the settings in reverse order. No queries spilled.</p>
+    <p><a href="data/heap-runs.json" download>TPC-H (JSON)</a> uses the median of four passes per setting on the December 29 build used for the earlier multi-worker SF1000 runs. A separate TPC-DS subset (q08, q19 and q76) is excluded from the full suite.</p>
+    <p><a href="data/heap-concurrency.json" download>TPC-DS and four clients (JSON)</a> ran twice per setting on a different December 29 build, the one used for the earlier single-worker SF1000 runs. TPC-DS sums the median times of 103 queries. The four-client column averages the time to finish the mix. Small differences are inconclusive.</p>
+    <p><a href="data/worker-rss.json" download>Worker RSS (JSON)</a> sums the nearest Linux <code>VmRSS</code> sample per worker each second. The traces align at the last query, followed by 45 seconds idle. Peak values are sampled totals.</p>
+  </details>
+</section>
+<section id="layouts">
+  <div class="spread"><h2>Shared engine improvements</h2><a href="#raw">Raw data</a></div>
+  <p>These changes work with both execution engines. The numbers come from individual experiments. <a href="#scope-tests">Which changes are in the suite totals?</a></p>
+  <div class="shared-work">
+    <div>
+      <h3>Planning and scans</h3>
+      <ul class="improvements">
+        <li><strong>Planning.</strong> The original optimizer skips rules that cannot match and reuses unchanged subtrees. The planner also estimates how many rows a <code>LIKE</code> filter keeps.</li>
+        <li><strong>Joins.</strong> Eligible <code>EXISTS</code> and <code>NOT EXISTS</code> predicates become <a href="internals.html#rewrites">semi and anti joins</a> without a separate aggregation to remove duplicates.</li>
+        <li><strong>Scan fusion.</strong> Combining eight counts in <a href="#fusion-test">one scan</a> made TPC-DS q88 6.1× faster at SF100.</li>
+        <li><strong>Iceberg.</strong> <a href="#scan-tests">Concurrent metadata lookups</a> sped up cold S3 planning 2.19×. Eligible aggregates can read manifest statistics alone.</li>
+        <li><strong>Parquet.</strong> <a href="#clickbench-tests">Page skipping</a> cut S3 bytes by 14% on ClickBench Q37–Q43. <a href="#scan-tests">Prefetch</a> cut elapsed time by 5.2% across 141 cold S3 queries.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Operators and exchange</h3>
+      <ul class="improvements">
+        <li><strong>Expressions.</strong> Projections share work in <a href="internals.html#expressions">1,024-row tiles</a>. In microbenchmarks, <a href="internals.html#expressions">SIMD substring filters</a> ran 6.4–41× faster.</li>
+        <li><strong>Aggregation.</strong> Trino <a href="https://github.com/trinodb/trino/pull/33094">probes groups in batches</a>. <a href="internals.html#runs">Capping the group count</a> sped up a 60-million-row query 2.3×.</li>
+        <li><strong>Sort and windows.</strong> <a href="internals.html#sort">Radix sort</a> moves 16-byte entries. Keeping <a href="internals.html#sort">distinct counts</a> across sliding frames sped up the window step 33–1,084× in microbenchmarks.</li>
+        <li><strong>Exchange.</strong> <a href="internals.html#exchange">Packing</a> cut serialized bytes 41–45% at SF1000. With packing off, <a href="beyond.html#compression">adaptive compression</a> serialized random binary values 2.1× faster with LZ4 and 11× faster with Zstandard in a microbenchmark.</li>
+        <li><strong>Scheduling.</strong> Workers <a href="https://github.com/trinodb/trino/pull/33310">report empty split queues</a> promptly. The Linux <a href="#shared-tests">host futex table</a> reduces contention when many threads park or wake up.</li>
+      </ul>
+    </div>
+  </div>
+  <details id="fusion-test"><summary>TPC-DS q88 in one scan instead of eight</summary>
+    <p>Each of eight counts reads sales for a different half hour. With <a href="internals.html#rewrites">scan fusion</a>, one pass over <code>store_sales</code> feeds all eight counts. The plan shrank from 19 stages to 5.</p>
+    <div id="fusion-results"></div>
+    <p class="note">An earlier test used one V2 build on a 32-vCPU r9g.8xlarge with SF100 Iceberg data on local disk. Each median covers ten timed runs. All four queries returned the same results with fusion off and on. The timing ranges for q90 overlap. <a href="data/scan-fusion.json" download>Download all 80 samples</a></p>
+  </details>
+  <details id="scan-tests"><summary>What changed for Iceberg and Parquet reads?</summary>
+    <p><strong>Concurrent metadata.</strong> A separate test of <a href="https://github.com/trinodb/trino/pull/33400">concurrent metadata lookups</a> cut total <code>EXPLAIN</code> time from 65.2 to 29.8 s (2.19×) for all 103 TPC-DS SF1000 queries with cold Iceberg metadata on S3. Plans matched in all 1,284 comparisons, including warm metadata, warm-ups and four small TPC-H queries. This test measures planning without execution.</p>
+    <p><strong>Manifest aggregates.</strong> Iceberg can answer eligible <a href="internals.html#metadata">counts, minima and maxima</a> from file metrics, avoiding a data scan.</p>
+    <p><strong>Scan parallelism.</strong> In an earlier single-node SF100 test, the build with a 64-split target and a client fix cut TPC-DS elapsed time by 5.7% and used 4.0% more CPU. The 32 shortest queries finished 13.9% sooner but used 21.6% more CPU.</p>
+    <p><strong><a href="https://github.com/trinodb/trino/pull/33404">Prefetch</a>.</strong> In a separate cold S3 test on a c8gn.8xlarge, reading ahead cut elapsed time from 656.3 to 622.1 seconds across 141 queries. TPC-H SF100 took 9.2% less time and the eight TPC-DS SF1000 queries took 7.8% less. TPC-H SF1000 q07 took 9% longer. On an r9gd.8xlarge with 125 queries cached on NVMe, the totals were 236.1 and 236.5 seconds. The query CPU counter misses work on prefetch threads.</p>
+  </details>
+  <details id="shared-tests"><summary>Split scheduling, concurrency and client latency</summary>
+    <p><strong>Split scheduling.</strong> On one r9gd.16xlarge worker, the split notification reduced the original engine’s TPC-DS SF1000 elapsed time from 488.3 to 468.4 seconds in one pass per build. Across 25 repetitions of q96, the median fell from 2.46 to 1.09 seconds. The <a href="#queue-test">split queue test</a> used earlier builds of both engines.</p>
+    <p><strong>Thread contention.</strong> A separate test on the original engine used 64 clients, each running 15 TPC-DS queries at SF100 against local Iceberg tables. Switching to the <a href="https://github.com/trinodb/trino/pull/33137">host futex table</a> on Linux 6.17 or later raised throughput from 9.04 to 13.65 queries per second on Graviton4 and from 6.42 to 8.96 on Intel. The concurrency runs used a fixed 128 GiB heap on both machines.</p>
+    <p><strong>Client latency.</strong> Setting <code>TCP_NODELAY</code> let the client send the last part of a large SQL statement immediately. Over seven rounds with the JDBC driver’s HTTP client, median TPC-DS SF100 latency fell from 304 to 265 ms on q08 and from 226 to 192 ms on q66. Server time stayed flat.</p>
+  </details>
+  <details id="scope-tests"><summary>Which changes do the suite totals measure?</summary>
+    <p><strong>Benchmark build.</strong> All three scales used Modern with Cascades and V2. The <a href="#build-notes">Trino 484 release</a> predates the December changes. The <a href="configuration.html#benchmark-settings">configuration guide</a> lists the settings.</p>
+    <p><strong>Expression evaluation.</strong> Modern used <a href="internals.html#expressions">tiled expressions</a> and Regulator for regex and <code>LIKE</code>. The <a href="beyond.html#batch-compiler">unified batch compiler</a> was on at all three scales in the December 31 runs. Its adaptive mode times both paths. In an earlier SF100 comparison, the three suites took 48.87 s with the compiler on and 49.40 s with it off. ClickBench Q40 went the other way, from 99 to 110 ms. The current build ran Q40 in 77 ms.</p>
+    <p><strong>Scheduling.</strong> Both Trino builds used the default scheduler. The <a href="beyond.html#control-plane">HTTP/2 control plane comparison</a> ran separately on one host with V2 execution in both configurations.</p>
+    <p><strong>Shared components.</strong> Modern used packed exchange and Zstd 1.6.0. Trino 484 used Zstd 1.5.7 in the single-machine test. The <a href="internals.html#filter-wait">adaptive wait for dynamic filters</a> controls when a scan starts. It can run without mid-query replanning. Local in-memory reads cannot show the effect of S3 prefetch.</p>
+    <p><strong>V2 execution.</strong> The batch hash join, <a href="internals.html#radix">radix aggregation</a> and <a href="internals.html#runs">Top N pruning before aggregation</a> require V2 in the measured build. Both engines can execute direct semi and anti joins. Automatic selection requires V2 in this build. In a separate V2 test, group-key pruning sped up ClickBench Q18 by 13.3×.</p>
+    <p><strong>Filtering and scans.</strong> The cluster runs enabled cross-task scan Bloom filters and asynchronous Parquet prefetch. <a href="beyond.html#preshuffle">Pre-shuffle Bloom filters</a> were on, with a 16 GB probe threshold per task and zero wait. Modern used the <a href="#local-cache">Native Local Disk Cache</a> for cached runs at SF1000 and SF10000.</p>
+    <p><strong>Separate tests.</strong> The suite totals exclude <a href="beyond.html#streams">HTTP/2 streaming</a> and <a href="beyond.html#adaptive">mid-query replanning</a>. None of the suites reads <a href="beyond.html#variant">shredded Variant</a> fields. Isolated tests of individual changes compare different builds. Their speedups don’t add up to a suite speedup.</p>
+  </details>
+  <details id="clickbench-tests"><summary>ClickBench filtering and page skipping</summary>
+    <p><strong>Q24, V2 only.</strong> Once the Top N operator has ten matching rows, it can reject events later than the current tenth timestamp before evaluating <code>URL LIKE '%google%'</code>. Across four hosts, the median fell from 480 to 324 ms in a comparison of two V2 builds.</p>
+    <p><strong>Q37–Q43, shared reader.</strong> The first Q40 test kept reading full batches and showed no gain. A later version combined page skipping within row ranges with sparse reads. On unsorted data the combination cut elapsed time by 23% and CPU time by 42% in memory. On S3 that earlier version took 13–48% longer across the tested layouts. The page-skipping change shipped separately from the <a href="internals.html#parquet">later sparse reader</a>.</p>
+    <p>With <a href="https://github.com/trinodb/trino/pull/33397">page skipping alone</a> on unsorted S3 data, Q37–Q43 took 3.5% less time, used 16% less CPU, made 5% fewer GET requests and read 14% fewer bytes. TPC-DS ran within 1% of the original time.</p>
+  </details>
+  <details id="layout-test"><summary>How much did the Parquet files matter?</summary>
+    <p>A separate experiment rewrote the same rows in the same order. The control used 1 MB pages and Zstd level 3. The 128 KiB layouts capped pages at 20,000 values. The mixed layout used Zstd level 9 with LZ4_RAW for numeric chunks.</p>
+    <div id="profiles"></div>
+    <a class="textlink" href="#raw">Raw data</a>
+    <p>Trino can rewrite Iceberg data. These codec choices required a custom Trino writer. Readers of individual Parquet files don’t maintain the table. Times exclude the rewrite and subsequent maintenance.</p>
+    <p>Both profiles used a separate build with different compression libraries, a 96 GiB heap and r9g.8xlarge hosts. Two measured rounds followed two warm-ups in memory and one on S3. All 65 results agreed across layouts.</p>
+  </details>
+</section>
+<section id="method">
+  <div class="spread"><h2>Methodology</h2><span id="snapshot" class="date"></span></div>
+  <p>These unaudited tests use 22 TPC-H queries, 103 TPC-DS queries and 43 ClickBench queries. TPC scale factors refer to the generated dataset. ClickBench uses 100 million rows. At <a href="#sf10000">SF10000</a>, each TPC dataset has a nominal scale of 10 TB.</p>
+  <details open><summary>Timing and query statistics</summary>
+    <p>Each suite time is the sum of the median elapsed times for its queries. Warm-ups don’t count. The earlier single-machine comparison used a 120-second timeout. The cluster runs set a ten-minute execution limit. A geometric mean gives each query equal weight on a logarithmic scale.</p>
+    <p>The “Modern faster” column counts queries where Modern Trino had a lower median elapsed time. The denominator excludes timeouts and known incorrect results. The count compares timings. See <a href="#cluster-checks">cluster checksums</a> for result differences.</p>
+    <p>The query charts use the median of each metric across measured passes. Columns with two values per query sort by the larger one. Change is Modern Trino’s value minus the comparison value. The query breakdown sums those differences within each group, before rounding or limiting the display to 20 rows. It never sums memory peaks. Trino’s <code>totalCpuTime</code> sums CPU time across tasks. Concurrent tasks can use several CPU seconds per second of elapsed time. <code>planningTime</code> measures planning on the coordinator.</p>
+    <p>Peak reservation is Trino’s <code>peakTotalMemoryReservation</code> across the query. It excludes memory outside Trino’s accounting. The <a href="#rss">RSS comparison</a> measures the entire process in separate runs with different heap settings.</p>
+    <p>Ratios divide the comparison engine’s value by Modern Trino’s. The <a href="#small-heap">heap comparison</a> uses the 16 GiB run as its denominator. A ratio of 2× means the other engine took twice as long or reserved twice as much memory. Displayed values round independently. The 10 TB rankings use <a href="#ten-method">common completed queries</a> and report checksum differences separately.</p>
+<p>On Graviton5 the December 31 build and the previous build agreed on all 168 queries. Nine ClickBench queries used row counts because <code>LIMIT</code> split ties. All 166 results saved from Trino 484 passed the same checks. TPC-H q02 and TPC-DS q98 were too large to retain. All single-machine Modern tasks ran on V2.</p>
+  </details>
+  <details id="build-notes"><summary>Single-machine builds and hosts</summary>
+<p>I compiled <a href="https://github.com/dain/trino/commit/71dd90b32ddf78669f5a7920aa17f3589346014b"><code>71dd90b32dd</code></a> from <a href="https://github.com/dain/trino/tree/user/dain/modern"><code>user/dain/modern</code></a> for the December 31 Graviton5 run. The Intel, small-heap, Trino 484 and ClickHouse Iceberg ClickBench results are from December 30. The other comparisons used earlier hosts.</p>
+    <p>The baseline is the official <a href="https://github.com/trinodb/trino/releases/tag/484">Trino 484 GitHub release</a>. The test harness checked Trino JARs against the release archive. A test-server patch matched task and exchange thread counts between builds. The <a href="data/sf100.json">suite data</a> includes the archive’s SHA-256 checksum.</p>
+    <p><strong>JVM.</strong> Every 128 GiB Trino process, including 484, used <code>-XX:-G1UseAdaptiveIHOP</code>. The growing 4–16 GiB heaps retained adaptive marking.</p>
+    <p><strong>Packaged server check.</strong> On December 29, the packaged Trino 484 server with <code>bin/launcher</code> ran TPC-H and ClickBench 5–9% faster on one r9g.8xlarge than 484 in the harness. That check did not cover TPC-DS or Intel. The single-machine ratios use the harness throughout.</p>
+    <p>Each Trino build wrote its own Iceberg v3 tables and ran a worker and coordinator together on Corretto 25. Both used transparent huge pages. Modern used Zstd 1.6.0 and 484 used 1.5.7. The <a href="configuration.html#benchmark-settings">Modern settings</a> enabled Cascades and V2 with mid-query re-optimization off.</p>
+    <p><strong>Samples.</strong> Each Trino process ran two warm-ups and two timed rounds. ClickHouse ran one warm-up and three timed rounds. On Graviton5, Modern ran five processes per suite across three hosts, giving ten timed samples per query. Trino 484 ran three processes for TPC-H and ClickBench and two for TPC-DS. The 16 GiB test used three per suite. On Intel each Trino build ran two per suite.</p>
+<p>I compared the previous build and the latest one on the same three hosts. The <a href="data/compiler-ab.json">compiler on/off test</a> used the earlier build. All these tests measured warm queries.</p>
+    <p>ClickHouse 26.12.7.8 ran ClickBench on Iceberg on both processors. The other comparisons use earlier r9g.8xlarge runs. Different hosts and file layouts can affect small differences. See the <a href="#clickbench-comparison">ClickBench timing and distinct-count notes</a>.</p>
+  </details>
+  <details id="ten-method"><summary>10 TB setup, query coverage and checksums</summary>
+    <p><strong>Data.</strong> Together the two SF10000 datasets contain 143.5 billion rows in 4.79 TB of unsorted Zstd Parquet. TPC-H accounts for 86.6 billion rows and 2.36 TB, TPC-DS for 56.9 billion rows and 2.43 TB. The Iceberg v3 catalogs point to the same data files.</p>
+<p><strong>Hosts.</strong> Each cluster had eight r9gd.8xlarge workers and a separate 16-vCPU m9g.4xlarge coordinator or frontend.</p>
+    <p><strong>Builds.</strong> The December 31 build of Modern used the <a href="configuration.html#benchmark-settings">native local cache and NVMe spill</a>. Both Trino builds used a 1,500 GB query limit and 68% of the heap per worker. The other engines were the official Trino 484 release, StarRocks 4.2.1 and Apache Doris 4.2.0.</p>
+    <p><strong>Passes.</strong> Each of the four ranked engines filled its cache from S3 once. StarRocks and Doris then explicitly loaded columns into cache. Both Trino builds still fetched some ranges from S3 during warm passes. Modern and StarRocks ran two warm passes, Trino 484 and Doris one. The warm 484 TPC-DS pass used a separate cluster after its own fill.</p>
+    <p><strong>Cold S3.</strong> All four engines ran one pass per suite with table data caches off and metadata caches on. Both Trino builds warmed up the JVM and metadata first. StarRocks and Doris recorded 0.0 GiB of NVMe reads in every cache-off pass. Modern could still spill to NVMe.</p>
+<p>Modern read 6,550 GiB on TPC-H and 5,153 GiB on TPC-DS from S3. Trino reports physical input from its readers. For StarRocks and Doris I counted bytes received from outside the VPC, including a small amount of instance metadata traffic. Modern’s worker disks recorded about 0.01 GiB and 0.01 GiB of block reads respectively. Local spill was still enabled.</p>
+    <p><strong>Timings.</strong> Rankings use the queries Modern, Trino 484, StarRocks and Doris all completed in that suite and cache mode. The total sums per-query medians rounded to milliseconds. The geometric mean uses the same queries. A checksum difference alone doesn’t remove a timing from these totals. The separate <a href="#clickhouse-10000">ClickHouse ratios</a> require matching checksums and verified worker reads and cache state. The <a href="#ten-exclusions">excluded queries</a> change between cache modes.</p>
+    <p><strong>Results.</strong> Modern matched all 123 stable Trino 484 checksums in every pass. TPC-H q03 and q18 split ties at the limit. I checked the sort keys and the rows above the final tie against the previous Modern build. Only the choice among tied rows varied. Against 484, StarRocks matched 114 checksums and differed on nine. Doris matched 112 and differed on twelve. Comparable row counts agreed. Differences include decimal rounding, ties and floating-point order. Some values remain unverified.</p>
+<p><strong>Task coverage.</strong> On TPC-DS q16, one task ran on the original engine in the cold pass and one in the first warm pass. The remaining tasks ran on V2.</p>
+<p><strong>Where I lost time.</strong> On cold S3, TPC-H q04 rose from 26.9 to 31.0 s and q08 from 58.6 to 62.7 s compared with the previous build. Both read the same number of bytes and used slightly less CPU. I measured only one cold pass per build.</p>
+  </details>
+  <details id="cluster-checks"><summary>SF1000 hosts, cluster settings and checksums</summary>
+<p>The four-worker clusters used four r9gd.4xlarge workers and the single-worker clusters used one r9gd.16xlarge. Each had 64 worker vCPUs and a separate 16-vCPU coordinator. I ran one query at a time. Each Modern setting has two timed passes, with the one-worker TPC-DS passes on separate hosts. The Trino 484 measurements came from separate hosts.</p>
+<p>Both Trino builds used Corretto 25, G1 and transparent huge pages. Modern used 64 or 100 GiB per worker on four workers. Trino 484 used 100 GiB. On the 16xlarge each build used about 400 GiB.</p>
+<p>Modern’s native cache and Trino 484’s Alluxio cache each filled before the timed NVMe passes. The direct S3 measurements used separate clusters with table data caches off.</p>
+    <p>Modern matched Trino 484 on all 125 checksums and ran all timed tasks on V2. The <a href="#clickhouse-1000">ClickHouse comparison</a> shows its own checksum and cache checks. Only TPC-H q06 on direct S3 crossed both regression thresholds against 484.</p>
+<p>The two direct S3 passes took 224.9 and 266.3 s on TPC-DS. CPU time differed by only 4%. Storage waits make small elapsed-time differences hard to interpret.</p>
+<p id="presto-cluster"><strong>Presto C++ 0.300 (Velox).</strong> I used its published <code>medium-ssd</code> settings on four workers with dynamic filters off. I disabled direct I/O after NVMe cache writes failed and raised the cluster query memory limit from 312 to 432 GB for TPC-H q18. Presto ran in Docker. The other engines ran directly on the hosts.</p>
+<p>On warm NVMe I measured three TPC-H passes and two TPC-DS passes. The totals were 329.2 and 666.0 s. On direct S3 I measured two TPC-H passes and one TPC-DS pass, for 455.0 and 930.1 s.</p>
+<p>I widened the decimals before division in 11 TPC-DS queries. Presto matched 20 of 22 TPC-H checksums and 92 of 103 TPC-DS checksums. Two TPC-H quotients had fewer decimal places, and ten TPC-DS differences were within rounding precision. On <a href="?workload=tpcds&amp;cluster-shape=4-64-cached&amp;cluster-against=presto&amp;cluster-query=q21#cluster-queries">TPC-DS q21</a>, rounding 1.5014 to 1.50 let one wrong row through the filter among 100 results. Wider decimals fixed it in a separate check. I kept the original timing in the totals and excluded q21 from the Presto win count.</p>
+    <p>StarRocks and Doris ran earlier on separate clusters. StarRocks ran <code>ANALYZE</code> and Doris used Iceberg statistics. Doris raised its 16xlarge query limit from 100 to 480 GB after q18 failed on a cold run. Against the earlier Trino build, both matched all 22 TPC-H checksums. On TPC-DS, 95 of 103 matched for StarRocks and 89 for Doris. Differences included decimal rounding, bucket boundaries and standard deviation on a single value.</p>
+    <p id="host-notes"></p>
+  </details>
+  <details id="run-notes"><summary>SF1000 builds and pass counts</summary>
+    <p>I compared the December 31 build of Modern with the official <a href="https://github.com/trinodb/trino/releases/tag/484">Trino 484 GitHub release</a>. The <a href="data/sf1000.json">download</a> includes the build identifiers and the release archive’s SHA-256 checksum.</p>
+    <p>The earlier worker-count tests against Trino 484 ran on December 29. Modern used different builds for the single-worker and multi-worker runs. The December 28 TPC-DS experiment used the same Modern build at each worker count and compared it with the December 25 upstream build.</p>
+    <p>The cold and warm cache comparison across engines ran on December 28. The native cache restart and the G1 and ZGC tests ran on December 29.</p>
+    <div id="run-info"></div>
+  </details>
+  <details id="loopback"><summary>Why the single-worker speedups are larger</summary>
+<p>On one r9gd.16xlarge, Trino 484 sends exchange data back to itself over HTTP/2 and spends much of the query waiting. Its elapsed time was 10.10× Modern’s on TPC-H and 8.84× on TPC-DS. These ratios use unrounded query medians.</p>
+<p>My one-worker TPC-H total rose from 105.0 s in the previous published run to 113.4 s. A repeat of that earlier build on the same host took 115.9 s. Five queries got slower against both comparisons. Their joins can exceed the 16 GB threshold even with one task, so the filter can cost CPU without saving network traffic. I haven’t isolated its effect.</p>
+    <p>In a December 29 TPC-H check, setting <code>internal-communication.http2.enabled=false</code> cut Trino 484’s time from 1,088 to 824 seconds on one worker. That check ran once per setting. The main comparison used the default HTTP/2 setting throughout.</p>
+  </details>
+  <details id="queue-test"><summary>December 28 split queue test</summary><div id="drain"></div></details>
+</section>
+<section id="raw">
+  <h2>Raw data and prompts</h2>
+  <p>The downloads include measured Trino passes, comparison timings and SQL. An exact rerun also requires the original input files, which aren’t public.</p>
+  <h3>One machine</h3>
+  <p class="note">The top-level <code>suites</code> contain Graviton5 results. Intel results are under <code>platforms.r8i.suites</code>. In the single-machine data, <code>stock</code> means Trino 484 and <code>modern16</code> is the separate growing-heap run.</p>
+  <div class="downloads">
+    <a href="data/sf100.json" download>Suite totals and RSS <small>JSON</small></a>
+    <a href="data/queries.json" download>Query medians <small>JSON</small></a>
+    <a href="data/single-runs.json" download>Trino passes <small>JSON</small></a>
+    <a href="data/sql.json" download>Trino SQL <small>JSON</small></a>
+    <a href="data/compiler-ab.json" download>Batch compiler on and off <small>JSON</small></a>
+    <a href="data/clickbench.json" download>ClickBench layouts and warm-ups <small>JSON</small></a>
+  </div>
+  <h3>Distributed runs at SF1000</h3>
+  <p class="note">Six <code>latest</code> sets cover the December 31 NVMe and S3 runs. Two <code>fixed</code> sets compare 100 GiB heaps on four workers. Each Trino build has two timed passes per query. The four-worker sets also include Presto C++ pass times and checksum status in <code>prestoRun</code>. The <code>dec29</code> and <code>same</code> sets retain December 29 and 28 respectively.</p>
+  <div class="downloads">
+    <a href="data/sf1000.json" download>SF1000 totals <small>JSON</small></a>
+    <a href="data/cluster-runs.json" download>Queries and passes <small>JSON</small></a>
+    <a href="data/clickhouse-cluster.json" download>ClickHouse on Iceberg, 1 TB and 10 TB <small>JSON</small></a>
+    <a href="data/cluster-sql.json" download>SF1000 SQL <small>JSON</small></a>
+    <a href="data/cache.json" download>Cold and warm passes <small>JSON</small></a>
+  </div>
+  <h3 id="ten-data">10 TB on eight workers</h3>
+  <p class="note">The SF10000 files cover warm NVMe, the first pass into cache and direct S3 reads. Query data includes the failed attempts, checks against Trino 484 and the timings used in each total.</p>
+  <div class="downloads">
+    <a href="data/sf10000.json" download>10 TB totals <small>JSON</small></a>
+    <a href="data/sf10000-runs.json" download>Queries and passes <small>JSON</small></a>
+    <a href="data/sf10000-sql.json" download>10 TB Trino SQL <small>JSON</small></a>
+  </div>
+  <h3>Separate experiments</h3>
+  <div class="downloads">
+    <a href="data/heap-runs.json" download>G1 and ZGC on TPC-H <small>JSON</small></a>
+    <a href="data/heap-concurrency.json" download>G1 and ZGC on TPC-DS and with four clients <small>JSON</small></a>
+    <a href="data/worker-rss.json" download>Worker RSS over time <small>JSON</small></a>
+    <a href="data/scan-fusion.json" download>Scan fusion passes <small>JSON</small></a>
+    <a href="data/replanning.json" download>SF100 replanning cases <small>JSON</small></a>
+    <a href="data/parquet.json" download>Parquet layouts <small>JSON</small></a>
+  </div>
+  <h3>Prompts for analysis</h3>
+  <p>Each prompt includes direct links to the measurements. An agent can also use the downloaded files offline.</p>
+  <details><summary>Prepare a comparable rerun</summary>
+    <p id="repeat-prompt">Plan an independent rerun of the SF100 and SF1000 Trino comparisons. Check the methodology, configuration guide, suite coverage and SQL first. Separate the inputs available here from the binaries, tables, settings and hardware still needed. Describe how to match host placement, heap settings, warm-ups, cache state and timed passes, validate result checksums and record elapsed time, CPU, peak query reservation and process RSS. Give a reproducible procedure and call out any remaining differences. Do not provision machines or run benchmarks.</p>
+    <button class="more" data-copy="repeat-prompt" data-files="configuration.html sf100 sf1000 sql cluster-sql">Copy prompt</button>
+  </details>
+  <details><summary>Recalculate single-machine results</summary>
+    <p id="single-prompt">Check the Graviton5 SF100 TPC-DS results for Modern Trino and Trino 484. Verify the snapshot dates and all 103 query IDs. From each engine’s timed samples in suites.tpcds, take the median wallMs and cpuMs per query, then sum each metric and convert to seconds. Compare with the published totals and report 484 divided by Modern. List the five largest elapsed time savings and every regression. For each, show the median peakBytes in MiB separately from process RSS. Flag missing values and rounding differences.</p>
+    <button class="more" data-copy="single-prompt" data-files="single-runs sf100 queries sql">Copy prompt</button>
+  </details>
+  <details><summary>Compare worker heaps, throughput and GC pauses</summary>
+    <p id="heap-prompt">Which worker heap would you choose for throughput, short pauses or returning idle memory? Use only the two SF1000 heap datasets. Keep the builds separate and exclude the three-query subset from full TPC-DS. Compare the median of four TPC-H passes, the sum of 103 per-query medians for TPC-DS and the mean time to finish the four-client mix. Concurrent query times overlap. Check CPU, NVMe reads, GC pauses, full collections and the change in RSS after 45 seconds idle. Compare pauses with query p95 across 40 executions per setting. Flag conclusions that depend on small timing differences or few runs.</p>
+    <button class="more" data-copy="heap-prompt" data-files="heap-runs heap-concurrency">Copy prompt</button>
+  </details>
+  <details><summary>Check adaptive replanning</summary>
+    <p id="replanning-prompt">Compare elapsed time with replanning on and off within each SF100 test. Count cases that completed both ways, only with replanning, only without it or neither way. Keep failures out of the time ratios. Divide the sum of onMs by the sum of offMs for each test and compare with the reported total ratio. For wrong or missing statistics, calculate the share of lost time recovered in the eligible cases. Explain why the per-case summaries alone cannot reproduce the paired geometric means.</p>
+    <button class="more" data-copy="replanning-prompt" data-files="replanning">Copy prompt</button>
+  </details>
+  <details><summary>Check the 10 TB comparisons</summary>
+    <p id="ten-prompt">Check all six SF10000 comparisons. For each suite and cache mode, find the queries completed by Modern, Trino 484, StarRocks and Doris. Keep partial ClickHouse results separate. List exclusions and checksum differences separately. Verify medianWallMs against the passes within rounding, then use those published medians to compute total seconds, geometric means and ratios to Modern. Explain the warm TPC-DS ranking using the individual queries. Calculate Trino CPU and exchange totals across full passes, including work on failed queries.</p>
+    <button class="more" data-copy="ten-prompt" data-files="sf10000 sf10000-runs sf10000-sql">Copy prompt</button>
+  </details>
+  <details><summary>Check the SF1000 results</summary>
+    <p id="cluster-prompt">Check the eight December 31 SF1000 sets with build latest or fixed and baseline Trino 484. Group by worker type, count, storage and suite. Verify two timed passes per query and build. Sum per-query medians of wallMs and cpuMs and calculate the geometric mean of elapsed time ratios. Start with four r9gd.4xlarge workers on warm NVMe. List regressions over both 5% and 300 ms. Account for heap size, single-worker HTTP exchange and host IPC variation. Keep earlier runs separate.</p>
+    <button class="more" data-copy="cluster-prompt" data-files="cluster-runs sf1000 cluster-sql">Copy prompt</button>
+  </details>
+</section>
+</article>
+</div>
+</main>
+<footer><div class="wrap"><a class="brand" href="index.html"><img src="assets/trino.svg" width="24" height="36" alt="">Modern Trino</a><nav aria-label="Footer"><a href="index.html">Overview</a>
+      <a href="benchmarks.html" aria-current="page">Benchmarks</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="configuration.html">Configuration</a>
+      <a href="about.html">About</a></nav><a href="#main">Back to top ↑</a></div></footer>
+</body>
+</html>

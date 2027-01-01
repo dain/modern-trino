@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beyond the benchmarks | Modern Trino</title>
+  <meta name="description" content="How I chose which experiments to enable in the benchmark build.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Modern Trino">
+  <meta property="og:title" content="Beyond the benchmarks | Modern Trino">
+  <meta property="og:description" content="How I chose which experiments to enable in the benchmark build.">
+  <meta property="og:image" content="https://dain.github.io/modern-trino/assets/modern-trino-rabbit.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Trino rabbit centered between curved pink and navy stripes.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://dain.github.io/modern-trino/assets/modern-trino-rabbit.png">
+  <link rel="image_src" href="https://dain.github.io/modern-trino/assets/modern-trino-rabbit.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/trino-stripes-icon.png">
+  <link rel="icon" href="assets/trino.svg">
+  <link rel="preload" href="assets/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=2bce4878">
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('trino-v2-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') } catch {}</script>
+  <script defer src="app.js?v=9557cb56"></script>
+  <link rel="stylesheet" href="internals.css?v=71b62fc3">
+  <script defer src="internals.js?v=c3e89aee"></script>
+  <script defer src="analytics.js?v=9b31a752"></script>
+</head>
+<body data-page="beyond">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap mast">
+    <a class="brand" href="index.html" aria-label="Modern Trino home"><img src="assets/trino.svg" width="31" height="46" alt="">Trino</a>
+    <nav aria-label="Primary" id="menu">
+      <a href="index.html">Overview</a>
+      <a href="benchmarks.html">Benchmarks</a>
+      <a href="architecture.html" aria-current="page">Architecture</a>
+      <a href="configuration.html">Configuration</a>
+      <a href="about.html">About</a>
+    </nav>
+    <div class="tools">
+      <a class="repo" href="https://github.com/trinodb/trino/issues/33101" aria-label="Tracking issue #33101 for Trino engine modernization on GitHub" title="Trino engine modernization #33101"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.4-1.34-1.77-1.34-1.77-1.09-.74.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.08 1.83 2.82 1.3 3.51.99.11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.4 11.4 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.3c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg>Tracking issue</a>
+      <button class="icon" id="theme" aria-label="Use dark theme"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path class="moon" d="M21 14A9.3 9.3 0 0 1 10 3a9.25 9.25 0 1 0 11 11Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g></svg></button>
+      <button id="toggle" class="icon" aria-label="Navigation" aria-expanded="false" aria-controls="menu"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap guide">
+<div class="byline">
+  <span>Experimental work by <a href="https://github.com/dain/trino" aria-label="Dain Sundstrom’s Trino repository on GitHub" title="Dain’s Trino repository on GitHub">Dain Sundstrom<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.4-1.34-1.77-1.34-1.77-1.09-.74.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.08 1.83 2.82 1.3 3.51.99.11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.4 11.4 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.3c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a></span>
+  <a href="https://www.linkedin.com/in/dainsundstrom/" aria-label="LinkedIn profile for Dain Sundstrom" title="Dain Sundstrom on LinkedIn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M1.77 0h20.46A1.77 1.77 0 0 1 24 1.77v20.46A1.77 1.77 0 0 1 22.23 24H1.77A1.77 1.77 0 0 1 0 22.23V1.77A1.77 1.77 0 0 1 1.77 0ZM5.34 3.29a2.06 2.06 0 1 0 0 4.12 2.06 2.06 0 0 0 0-4.12ZM3.56 8.98h3.56v11.46H3.56ZM9.35 8.98h3.41v1.57h.05c.47-.9 1.63-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35Z"/></svg></a>
+</div>
+<nav class="chapters-nav" aria-label="Architecture"><a href="architecture.html">Query walkthrough</a><a href="internals.html">Engine details</a><a href="beyond.html" aria-current="page">Beyond the benchmarks</a></nav>
+<div class="reading">
+<aside><details open><summary>On this page</summary><nav aria-label="On this page"><a href="#batch-compiler" class="part">Batch expression compiler</a><a class="part" href="#preshuffle">Bloom filters before the shuffle</a><a href="#part-1" class="part">Merged in Trino, not part of these benchmarks</a><a href="#variant">Shredded VARIANT</a><a href="#compression">Adaptive exchange compression</a><a href="#control-plane">Pushing task updates over HTTP/2</a><a href="#part-2" class="part">In the build, switched off</a><a href="#adaptive">Adaptive query optimization</a><a href="#tiered-spill">Spill to object storage and elastic budgets</a><a href="#part-3" class="part">In review or in development</a><a href="#streams">Streaming exchange with credits</a><a href="#movement">Moving a running task</a><a href="#rebalancing">Rebalancing a running query</a><a href="#skew">Skewed joins</a><a href="#views">Materialized views and history</a><a href="#first-response">Results in the first response</a></nav></details></aside>
+<article><h1>Beyond the benchmarks</h1>
+<p>Two changes made it into the December 31 runs. The batch compiler measures its own work, and a size threshold limits where I apply Bloom filters before the shuffle. Here’s what I learned from testing them and what I’m still working on.</p>
+<h2 id="batch-compiler">Batch expression compiler</h2>
+<p class="status">Enabled for the December 31 benchmarks at all three scales. On by default in the experimental build.</p>
+<p>A freshly generated loop can spend most of a short query waiting for the JVM to optimize it. I used to put every driver into that loop at once. Now the existing evaluator keeps running while a background thread generates the loop. One driver at a time tries it on a small share of the work. Drivers use whichever path measures faster and keep the result for the next query with the same expression.</p>
+<p>The compiler combines a filter and its projections into one loop that writes straight into arrays. It caches the generated class by the shape of the expression. With <a href="internals.html#warmup">lifted literals</a>, queries that differ only in a cutoff can reuse that class. I keep some constants in the code. For example, when HotSpot knows the divisor, it can often replace a division with a multiply and a shift.</p>
+<p>I also changed how the loop handles long decimals. It reads and writes the two 64-bit halves directly, avoiding a new object per row. Compiling conditions as jumps made the TPC-DS q28 loop small enough for HotSpot’s top optimization tier, C2. That fixed a compilation limit. At 10 TB, q28’s elapsed time was about the same.</p>
+<p><strong>What changed on one machine?</strong> In an earlier experiment I tested one build with the compiler on and off. Across 168 queries, the total fell from 49.40 to 48.87 seconds (1.1%). TPC-DS fell 2.0%. Three queries, q09, q99 and q62, accounted for 457 of the 529 milliseconds saved. <a href="benchmarks.html?suite=clickbench&amp;query=Q40#queries">ClickBench Q40</a> consistently went the other way, from 99 to 110 ms. Its CPU time barely changed. With the compiler still on, Q40 took 77 ms in the latest run.</p>
+<p>In an earlier 10 TB test on warm NVMe, TPC-DS q99, q62 and q09 took 18%, 17% and 9% less time than in the build before the optimizer and compiler changes. Only the single-machine test isolated the compiler switch. See the <a href="configuration.html#benchmark-settings">settings</a> and <a href="data/compiler-ab.json" download>per-query compiler comparison</a>.</p>
+<h2 id="preshuffle">Bloom filters before the shuffle</h2>
+<p class="status"><a class="tracker" href="https://github.com/trinodb/trino/issues/33099">Tracking issue #33099</a> Enabled at all three scales in the December 31 runs. All six changes for the original engine have merged upstream.</p>
+<p>A join can produce rows that the next join will discard. A Bloom filter can drop many of them before a worker sends them across the network. Testing those rows costs CPU, so I set a <a href="configuration.html#benchmark-settings">16 GB threshold per task</a> on the estimated probe input. If the filter isn’t ready, the worker keeps going.</p>
+<p>At 10 TB on cold S3, TPC-H exchange traffic fell 47%, from 4,347 to 2,302 GiB compared with the previous build. Query 09 took 46% less time on S3 and 38% less on warm NVMe. On warm NVMe, q12 took 2.3 seconds longer. Testing 14 billion rows cost more CPU than the 46 GiB saved on the network was worth.</p>
+<p>Why the threshold? In an earlier four-worker test at 1 TB, the filter ran without the size check. Both suites took about 3% longer even though workers sent fewer bytes. I left the <a href="internals.html#bloom">scan filters</a> on in both runs.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table"><table>
+<thead>
+<tr>
+<th scope="col">Whole suite</th>
+<th scope="col" style="text-align:right">Shuffled</th>
+<th scope="col" style="text-align:right">Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TPC-H</td>
+<td style="text-align:right">327 → 299 GiB</td>
+<td style="text-align:right">108.8 → 111.9 s</td>
+</tr>
+<tr>
+<td>TPC-DS</td>
+<td style="text-align:right">149 → 142 GiB</td>
+<td style="text-align:right">118.3 → 121.8 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>In that test, the scan filters had already dropped most of the rows I could skip, so testing the rest cost more than it saved. TPC-DS q50 was an exception, down from 2.3 to 1.9 seconds.</p>
+<p>The original engine doesn't have those scan filters. In an earlier test there, the filter cut the shuffle of ten queries from 724 to 329 GiB. The merged changes cover the filter, its distribution and the output operator (<a href="https://github.com/trinodb/trino/pull/33424">#33424</a>, <a href="https://github.com/trinodb/trino/pull/33425">#33425</a>, <a href="https://github.com/trinodb/trino/pull/33427">#33427</a>, <a href="https://github.com/trinodb/trino/pull/33428">#33428</a>, <a href="https://github.com/trinodb/trino/pull/33429">#33429</a>, <a href="https://github.com/trinodb/trino/pull/33430">#33430</a>).</p>
+<h2 id="part-1">Merged in Trino, not part of these benchmarks</h2>
+<h3 id="variant">Shredded VARIANT</h3>
+<p class="status"><a class="tracker" href="https://github.com/trinodb/trino/issues/33102">Tracking issue #33102</a> Status: in Trino's main branch, but not in the benchmark build.</p>
+<p>The follow-up work on casts, metadata and Delta Lake support is in draft (<a href="https://github.com/trinodb/trino/pull/33527">#33527</a>, <a href="https://github.com/trinodb/trino/pull/33528">#33528</a>, <a href="https://github.com/trinodb/trino/pull/33529">#33529</a>, <a href="https://github.com/trinodb/trino/pull/33530">#33530</a>, <a href="https://github.com/trinodb/trino/pull/33531">#33531</a>, <a href="https://github.com/trinodb/trino/pull/33532">#33532</a>, <a href="https://github.com/trinodb/trino/pull/33533">#33533</a>, <a href="https://github.com/trinodb/trino/pull/33534">#33534</a>).</p>
+<p>A <code>VARIANT</code> column holds semi-structured values in a binary form. If nearly every event has a string in <code>event.city</code>, Iceberg v3 can store those strings in a Parquet column of their own. Trino then filters <code>event.city</code> like any other string column, and skips files by its bounds. The rows that don't fit stay in binary, so each row is one of three cases.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table"><table>
+<thead>
+<tr>
+<th scope="col">In the row</th>
+<th scope="col">In the file</th>
+<th scope="col">What the reader does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>city</code> is a string</td>
+<td>The typed column has it</td>
+<td>Reads one column</td>
+</tr>
+<tr>
+<td>There is no <code>city</code></td>
+<td>Both columns are null</td>
+<td>Reports a missing field, which isn't the same as a <code>city</code> set to null</td>
+</tr>
+<tr>
+<td><code>city</code> is a number</td>
+<td>The binary column has it</td>
+<td>Decodes the binary value for that row</td>
+</tr>
+</tbody>
+</table></div>
+<p>The gain depends on how many rows need the binary form. These are microbenchmarks against the previous path, on the same files.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table"><table>
+<thead>
+<tr>
+<th scope="col">Rows that need the binary form</th>
+<th scope="col" style="text-align:right">Projections</th>
+<th scope="col" style="text-align:right">Filters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>None</td>
+<td style="text-align:right">15–46×</td>
+<td style="text-align:right">68–366×</td>
+</tr>
+<tr>
+<td>1%</td>
+<td style="text-align:right">3.3–12×</td>
+<td style="text-align:right">5.8–19×</td>
+</tr>
+<tr>
+<td>20%</td>
+<td style="text-align:right">2.1–3.8×</td>
+<td style="text-align:right">2.9–4.6×</td>
+</tr>
+</tbody>
+</table></div>
+<p>Even 1% costs a lot, because those rows bring the binary column back. Shredded files were also 22 to 37% smaller. The work landed as <a href="https://github.com/trinodb/trino/pull/33084">#33084</a> through <a href="https://github.com/trinodb/trino/pull/33089">#33089</a>.</p>
+<h3 id="compression">Adaptive exchange compression</h3>
+<p class="status"><a class="tracker" href="https://github.com/trinodb/trino/issues/33099">Tracking issue #33099</a> Status: in Trino's main branch and in the benchmark build, off by default.</p>
+<p>With <code>exchange.adaptive-compression-enabled</code>, the serializer stops trying blocks that won't compress. After a block fails to compress, the serializer sends the block in the same position on the next page uncompressed. After another failure it skips two pages, then four, up to 60. In a microbenchmark on random binary values with packing off, serializing a page fell from 186.7 to 16.7 µs with Zstandard and from 29.3 to 14.2 with LZ4 (<a href="https://github.com/trinodb/trino/pull/33401">#33401</a>). The benchmark build has an earlier version that also samples 8 KiB from large blocks in four 2 KiB slices. The version in Trino's main branch doesn't sample.</p>
+<p><a href="internals.html#exchange">Packed pages</a> can use LZ4 too, for packed data of 1 KiB or more. The benchmarks ran with no compression at all, so they used neither.</p>
+<h3 id="control-plane">Pushing task updates over HTTP/2</h3>
+<p class="status"><a class="tracker" href="https://github.com/trinodb/trino/issues/33411">Tracking issue #33411</a> Merged upstream. The benchmark runs used the existing scheduler. Worker sessions (<a href="https://github.com/trinodb/trino/pull/33412">#33412</a>), scheduling (<a href="https://github.com/trinodb/trino/pull/33413">#33413</a>) and task execution (<a href="https://github.com/trinodb/trino/pull/33414">#33414</a>) are all in Trino.</p>
+<p>With the original control plane the coordinator sends task updates over REST and polls for status. A short query spends much of its life on those round trips. In this design each worker has one two-way stream shared by all queries, and both sides send changes as they happen. Order still matters between workers. The coordinator tells a consumer about a producer only after the producer has confirmed that its task exists.</p>
+<p>With four worker processes on one 64-vCPU host, 22 tiny TPC-H queries went from 2.0 to 1.2 seconds. At 64 clients the coordinator used 8 to 11% less CPU per query, and at 128 clients the advantage was gone. That was one pass over loopback, so it says nothing about a real network.</p>
+<h2 id="part-2">In the build, switched off</h2>
+
+
+
+
+<h3 id="adaptive">Adaptive query optimization</h3>
+<p class="status">Status: in the benchmark build only, off.</p>
+<p>I left replanning off for the main runs because it added 0.68% to total query time with accurate statistics. It helped most when the optimizer had bad estimates and memory was tight.</p>
+<p>The walkthrough has a plan built on <a href="architecture.html#two-scans">a very bad guess</a>. Replanning gives the optimizer the real number. The scheduler holds back selected stages while their builds run, puts the observed row counts in the memo, and searches again for the part that hasn't started.</p>
+<p>It has to clear two bars. A count must be off by at least 2×, and the new plan may cost at most 80% of the old one. Say a build was expected to produce 8,000 rows and produced 20,000. That is far enough off to search again. If the best new plan costs 83 where the old one costs 100, the optimizer keeps the old one. Costs are estimates too.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table"><table>
+<thead>
+<tr>
+<th scope="col">SF100, four workers</th>
+<th scope="col" style="text-align:right">Time with replanning, geometric mean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wrong statistics, a quarter of the usual memory, 21 cases</td>
+<td style="text-align:right">0.83×</td>
+</tr>
+<tr>
+<td>Correlated predicates, 15 queries</td>
+<td style="text-align:right">0.92×</td>
+</tr>
+<tr>
+<td>Accurate statistics</td>
+<td style="text-align:right">1.01×</td>
+</tr>
+<tr>
+<td>Wrong or missing statistics</td>
+<td style="text-align:right">1.00×</td>
+</tr>
+</tbody>
+</table></div>
+<p>With bad statistics and normal memory limits, replanning recovered only 8% of the time lost to bad plans. Measuring one input says nothing about tables nobody has read yet. Three queries finished only with replanning. Without it, TPC-H q05 and TPC-DS q82 ran out of memory and TPC-DS q72 timed out. TPC-DS q64 failed either way. <a href="data/replanning.json">Results for each case</a></p>
+<h3 id="tiered-spill">Spill to object storage and elastic budgets</h3>
+<p class="status"><a class="tracker" href="https://github.com/trinodb/trino/issues/33039">Tracking issue #33039</a> Status: in the benchmark build, off. Storage tiers are a <a href="https://github.com/trinodb/trino/pull/33127">pull request ready for review</a>. Elastic budgets are also in Trino's main branch, behind an experimental setting.</p>
+<p><strong>Spill to S3.</strong> Even at 10 TB, everything I spilled fit on local disk, so I left S3 spill off. When local disk fills up, the engine can move spill files to S3. Every page can be read alone. It has a 20-byte header, an encrypted payload and an authentication tag that also covers the page's place in the run.</p>
+<p><strong>Elastic budgets.</strong> I ran one query at a time, so I used a fixed starting budget. There was no competition for memory between queries. With <a href="internals.html#work-movement">elastic budgets</a>, a query running alone can use all the memory the worker sets aside for queries. Its budget can shrink when another query arrives and grow again when memory frees up.</p>
+<h2 id="part-3">In review or in development</h2>
+
+
+
+
+<h3 id="streams">Streaming exchange with credits</h3>
+<p class="status"><a class="tracker" href="https://github.com/trinodb/trino/issues/33099">Tracking issue #33099</a> Status: the server side is merged (<a href="https://github.com/trinodb/trino/pull/32986">#32986</a>). The client is in Draft as <a href="https://github.com/trinodb/trino/pull/33016">#33016</a> and <a href="https://github.com/trinodb/trino/pull/33017">#33017</a>.</p>
+<p>The current exchange asks for data, waits, and asks again. With streams, a receiver opens one request to each source and grants it credit in bytes. A sender transmits while it has credit. All sources draw on one buffer budget, so a slow consumer slows its senders and doesn't fill up with their pages.</p>
+<p>An ordered merge needs an exception. It can't move until it has a page from every source. If the others have filled the budget, the one it is waiting for can never send. So a source may always send the page the merge is waiting for, even when the budget is full.</p>
+<h3 id="movement">Moving a running task</h3>
+<p class="status">Status: on a separate branch.</p>
+<p>When a Spot worker gets an interruption notice, the goal is to <a href="internals.html#work-movement">move its work</a> before the deadline. In simulated departures, the drivers paused at a safe point. The worker wrote large objects such as hash tables to S3. It sent the coordinator a snapshot with the file locations, input positions and pending output. Once the coordinator had the snapshot, the worker could leave. Another worker could finish restoring the task after the deadline.</p>
+<p>The hard part is agreeing on where everyone was. A scan may have examined 1,000 rows and passed on one, so it has to record its position in the file, not its output. A sender records the first page each reader still needs, and two readers of one broadcast can be in different places.</p>
+<figure id="d16" class="diagram" aria-labelledby="title-16"><figcaption id="title-16">Three broadcast pages, two resume tokens</figcaption><p>Example</p>
+    <div class="pages" role="img" aria-label="Consumer A needs pages 17, 18 and 19. Consumer B only needs page 19.">
+      <span>Page</span><b>17</b><b>18</b><b>19</b>
+      <span>Reader A</span><strong>17–19</strong>
+      <span>Reader B</span><strong>19</strong>
+    </div>
+    <p class="fine">The snapshot stores page 19 once. A resumes at token 17 with page indexes [0, 1, 2]. B resumes at token 19 with [2].</p>
+  </figure>
+<p>AWS gives about two minutes' notice. Google Cloud and Azure give about 30 seconds. In simulated departures, a join holding 20.9 GiB was compressed to 6.7 GiB with Zstandard level 3 and saved to S3. The departing worker was free after a median of 12.3 seconds, 14.3 at worst. The longest any task stood still was 20.8. My spill tests have since favored level 1.</p>
+<p>In another test, 716 tasks moved over 40 departures and all 82 queries returned correct results. A single move during q18 at SF1000 made the query 22 to 40% slower. Every process ran on one machine, so the network between workers wasn't tested. A worker that vanishes without notice still loses its state.</p>
+<h3 id="rebalancing">Rebalancing a running query</h3>
+<p class="status">Status: separate branch. The test harness requested the moves. The scheduler doesn’t yet decide when to move work.</p>
+<p>Suppose a hash join is running on two workers when two more come online. The new workers can pick up unassigned scan work, but the hash tables are on the original workers. How can the new workers help finish the join?</p>
+<p>I started each eligible hash stage with two tasks per worker. That gives the stage four tasks. The coordinator can <a href="#movement">move a whole task</a> from each original worker to a new one, leaving one task on each worker. It picks tasks with less state to copy first.</p>
+<p>I tested three TPC-H queries at SF1000 with the same task layout in both cases. Two workers joined about 30% of the way through each query. The times below are medians of three rounds. Each worker had four cores. All four workers shared one machine, so these tests miss the cost of moving data across a real network.</p>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">TPC-H</th><th scope="col" style="text-align:right">Leave tasks in place</th><th scope="col" style="text-align:right">Move tasks</th></tr></thead>
+<tbody>
+<tr><th scope="row">q21</th><td style="text-align:right">272.2 s</td><td style="text-align:right">228.4 s</td></tr>
+<tr><th scope="row">q13</th><td style="text-align:right">85.2 s</td><td style="text-align:right">78.8 s</td></tr>
+<tr><th scope="row">q05</th><td style="text-align:right">91.3 s</td><td style="text-align:right">93.6 s</td></tr>
+</tbody>
+</table></div>
+<p>Moving tasks helped q21 and q13. For q05 the ranges overlapped. There can be a cost even when nothing moves. On a fixed cluster at SF100, a dynamic filter arrived later and q17 took 37% longer with two hash tasks per worker than with one. The default on this branch is still one.</p>
+<h3 id="skew">Skewed joins</h3>
+<p class="status"><a class="tracker" href="https://github.com/trinodb/trino/issues/33039">Tracking issue #33039</a> Status: <a href="https://github.com/trinodb/trino/pull/33129">Ready for review</a>, off by default there, not measured here.</p>
+<p>One very common key can send most of a join to one worker. This spreads the rows of a hot key over several workers and copies the matching rows from the other side to each of them. It can also switch between broadcast and partitioned joins while the query runs.</p>
+<h3 id="views">Materialized views and history</h3>
+<p class="status">Status: on a separate branch, not measured.</p>
+<p>The first idea matches part of a query against a materialized view during the plan search, adds the missing filter and grouping, and lets cost decide. The second remembers how many rows each part of a query really produced, and can use that the next time in place of a guess.</p>
+<h3 id="first-response">Results in the first response</h3>
+<p class="status">Status: on a separate branch.</p>
+<p>A tiny query takes seven HTTP requests to start, poll and fetch. A client could ask <code>POST /v1/statement</code> to wait briefly and return the rows with the first response. Over loopback that barely matters, 0.88 against 0.80 ms. It should save about six round trips on a real network. I haven’t measured that.</p>
+</article>
+</div>
+</main>
+<footer><div class="wrap"><a class="brand" href="index.html"><img src="assets/trino.svg" width="24" height="36" alt="">Modern Trino</a><nav aria-label="Footer"><a href="index.html">Overview</a>
+      <a href="benchmarks.html">Benchmarks</a>
+      <a href="architecture.html" aria-current="page">Architecture</a>
+      <a href="configuration.html">Configuration</a>
+      <a href="about.html">About</a></nav><a href="#main">Back to top ↑</a></div></footer>
+</body>
+</html>

@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Query walkthrough | Modern Trino</title>
+  <meta name="description" content="TPC-H q18 finds unusually large orders.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Modern Trino">
+  <meta property="og:title" content="Query walkthrough | Modern Trino">
+  <meta property="og:description" content="TPC-H q18 finds unusually large orders.">
+  <meta property="og:image" content="https://dain.github.io/modern-trino/assets/modern-trino-rabbit.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Trino rabbit centered between curved pink and navy stripes.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://dain.github.io/modern-trino/assets/modern-trino-rabbit.png">
+  <link rel="image_src" href="https://dain.github.io/modern-trino/assets/modern-trino-rabbit.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/trino-stripes-icon.png">
+  <link rel="icon" href="assets/trino.svg">
+  <link rel="preload" href="assets/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=2bce4878">
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('trino-v2-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') } catch {}</script>
+  <script defer src="app.js?v=9557cb56"></script>
+  <link rel="stylesheet" href="internals.css?v=71b62fc3">
+  <script defer src="internals.js?v=c3e89aee"></script>
+  <script defer src="analytics.js?v=9b31a752"></script>
+</head>
+<body data-page="architecture">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap mast">
+    <a class="brand" href="index.html" aria-label="Modern Trino home"><img src="assets/trino.svg" width="31" height="46" alt="">Trino</a>
+    <nav aria-label="Primary" id="menu">
+      <a href="index.html">Overview</a>
+      <a href="benchmarks.html">Benchmarks</a>
+      <a href="architecture.html" aria-current="page">Architecture</a>
+      <a href="configuration.html">Configuration</a>
+      <a href="about.html">About</a>
+    </nav>
+    <div class="tools">
+      <a class="repo" href="https://github.com/trinodb/trino/issues/33101" aria-label="Tracking issue #33101 for Trino engine modernization on GitHub" title="Trino engine modernization #33101"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.4-1.34-1.77-1.34-1.77-1.09-.74.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.08 1.83 2.82 1.3 3.51.99.11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.4 11.4 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.3c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg>Tracking issue</a>
+      <button class="icon" id="theme" aria-label="Use dark theme"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path class="moon" d="M21 14A9.3 9.3 0 0 1 10 3a9.25 9.25 0 1 0 11 11Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g></svg></button>
+      <button id="toggle" class="icon" aria-label="Navigation" aria-expanded="false" aria-controls="menu"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap guide">
+<div class="byline">
+  <span>Experimental work by <a href="https://github.com/dain/trino" aria-label="Dain Sundstrom’s Trino repository on GitHub" title="Dain’s Trino repository on GitHub">Dain Sundstrom<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.4-1.34-1.77-1.34-1.77-1.09-.74.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.08 1.83 2.82 1.3 3.51.99.11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.4 11.4 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.3c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a></span>
+  <a href="https://www.linkedin.com/in/dainsundstrom/" aria-label="LinkedIn profile for Dain Sundstrom" title="Dain Sundstrom on LinkedIn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M1.77 0h20.46A1.77 1.77 0 0 1 24 1.77v20.46A1.77 1.77 0 0 1 22.23 24H1.77A1.77 1.77 0 0 1 0 22.23V1.77A1.77 1.77 0 0 1 1.77 0ZM5.34 3.29a2.06 2.06 0 1 0 0 4.12 2.06 2.06 0 0 0 0-4.12ZM3.56 8.98h3.56v11.46H3.56ZM9.35 8.98h3.41v1.57h.05c.47-.9 1.63-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35Z"/></svg></a>
+</div>
+<nav class="chapters-nav" aria-label="Architecture"><a href="architecture.html" aria-current="page">Query walkthrough</a><a href="internals.html">Engine details</a><a href="beyond.html">Beyond the benchmarks</a></nav>
+<div class="reading">
+<aside><details open><summary>On this page</summary><nav aria-label="On this page"><a href="#query">Which orders qualify?</a><a href="#work">Less work, fewer idle cores</a><a href="#two-scans">One scan of <code>lineitem</code></a><a href="#grouping">Group 600 million rows</a><a href="#filter">Send the keys back</a><a href="#result">Join, sort, stop</a><a href="#four-workers">Cut the machine into four</a><a href="#ten-terabytes">Ten terabytes</a><a href="#other-routes">Other routes</a><a href="#suites">What a cluster keeps</a><a href="#losses">Where Modern still loses</a></nav></details></aside>
+<article><h1>Query walkthrough</h1>
+<p class="deck">TPC-H q18 finds unusually large orders. The SQL is short, it groups the biggest table in the schema, and it is hard on memory. I’ll follow it through Modern Trino on one machine, then on four workers, then at 10&nbsp;TB. Every Modern number here comes from the benchmark build unless it is labeled as an earlier test.</p>
+<h2 id="query">Which orders qualify?</h2>
+<pre><code class="language-sql"><b>SELECT</b> c.name, c.custkey, o.orderkey, o.orderdate, o.totalprice, sum(l.quantity)
+<b>FROM</b> customer <b>AS</b> c, orders <b>AS</b> o, lineitem <b>AS</b> l
+<b>WHERE</b> o.orderkey <b>IN</b> (
+        <b>SELECT</b> l.orderkey
+        <b>FROM</b> lineitem <b>AS</b> l
+        <b>GROUP BY</b> l.orderkey
+        <b>HAVING</b> sum(l.quantity) &gt; 300)
+  <b>AND</b> c.custkey = o.custkey
+  <b>AND</b> o.orderkey = l.orderkey
+<b>GROUP BY</b> c.name, c.custkey, o.orderkey, o.orderdate, o.totalprice
+<b>ORDER BY</b> o.totalprice <b>DESC</b>, o.orderdate
+<b>LIMIT</b> 100
+</code></pre>
+<p>Take one order with seven line items. Six have a quantity of 50 and the seventh has a quantity of 1. The sum is 301, so the order qualifies. Without the last line, the sum is 300 and the order drops out. It takes all seven. TPC-H allows at most seven lines per order and 50 units per line, so six lines can never pass 300.</p>
+<p>Now split those lines between two drivers, the threads that run a query. One driver sees four lines and adds up 200. The other sees three and adds up 101. Neither passes <code>HAVING</code>. All seven lines have to meet before anyone can test them. Most of this page is about where they meet and what that costs.</p>
+<figure id="d1" class="diagram" aria-labelledby="title-1"><figcaption id="title-1">Seven line items <span>Example order</span></figcaption><div class="drivers"><div>Driver 1<div class="cells "><span>50</span><span>50</span><span>50</span><span>50</span></div><strong>200</strong> fails &gt; 300</div><div>Driver 2<div class="cells "><span>50</span><span>50</span><span>1</span></div><strong>101</strong> fails &gt; 300</div></div><svg aria-hidden="true" class="" viewBox="0 0 560 48"><defs><marker id="arr1" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path fill="var(--quiet)" d="M0 0L6 3L0 6Z"/></marker></defs><path class="connector" marker-end="url(#arr1)" d="M159 1V12Q159 24 171 24H253Q265 24 265 36V45"/><path class="connector" marker-end="url(#arr1)" d="M445 1V12Q445 24 433 24H307Q295 24 295 36V45"/></svg><div class="answer"><strong>301</strong> passes</div><div class="without">Without the last line, 200 + 100 = 300 fails.</div></figure>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table"><table>
+<thead>
+<tr>
+<th scope="col">TPC-H q18</th>
+<th scope="col" style="text-align:right">Trino 484</th>
+<th scope="col" style="text-align:right">Modern</th>
+<th scope="col" style="text-align:right">Speedup</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SF100, one 32-vCPU machine, data in memory</td>
+<td style="text-align:right">23.55 s</td>
+<td style="text-align:right">0.972 s</td>
+<td style="text-align:right">24.2×</td>
+</tr>
+<tr>
+<td>SF1000, four 16-vCPU workers, warm NVMe</td>
+<td style="text-align:right">36.19 s</td>
+<td style="text-align:right">21.01 s</td>
+<td style="text-align:right">1.72×</td>
+</tr>
+<tr>
+<td>SF10000, eight 32-vCPU workers, warm NVMe</td>
+<td style="text-align:right">Out of memory, spill off</td>
+<td style="text-align:right">114.6 s, spill on</td>
+<td style="text-align:right"></td>
+</tr>
+</tbody>
+</table></div>
+<p>On one machine, q18 ran about 24 times faster. With four workers, the speedup was 1.72×. The difference comes down to where those seven lines meet.</p>
+<figure id="d2" class="diagram" aria-labelledby="title-2"><figcaption id="title-2">One scan, one sum per order</figcaption><div class="presets" role="group" aria-label="TPC-H scale factor" hidden><button type="button" aria-pressed="true">SF100</button><button type="button" aria-pressed="false">SF1000</button><button type="button" aria-pressed="false">SF10000</button></div><div aria-live="polite"><div class="preset"><div class="scale-label">SF100 rows, log scale</div><div class="spread"><span>Line items read</span><b>600,037,902</b></div><div class="track" aria-hidden="true"><i style="background:var(--accent);width:100.000%"></i></div><div class="spread"><span>Orders grouped</span><b>150,000,000</b></div><div class="track" aria-hidden="true"><i style="background:var(--accent);width:93.141%"></i></div><div class="spread"><span>Orders over 300 units</span><b>6,398</b></div><div class="track" aria-hidden="true"><i style="background:var(--accent);width:43.358%"></i></div><div class="spread"><span>Final result</span><b>100</b></div><div class="track" aria-hidden="true"><i style="background:var(--accent);width:22.784%"></i></div></div><div class="preset"><div class="scale-label">SF1000 rows, log scale</div><div class="spread"><span>Line items read</span><b>5,999,989,709</b></div><div class="track" aria-hidden="true"><i style="background:var(--accent);width:100.000%"></i></div><div class="spread"><span>Orders grouped</span><b>1,500,000,000</b></div><div class="track" aria-hidden="true"><i style="background:var(--accent);width:93.843%"></i></div><div class="spread"><span>Orders over 300 units</span><b>63,430</b></div><div class="track" aria-hidden="true"><i style="background:var(--accent);width:49.113%"></i></div><div class="spread"><span>Final result</span><b>100</b></div><div class="track" aria-hidden="true"><i style="background:var(--accent);width:20.454%"></i></div></div><div class="preset"><div class="scale-label">SF10000 rows, log scale</div><div class="spread"><span>Line items read</span><b>59,999,994,267</b></div><div class="track" aria-hidden="true"><i style="background:var(--accent);width:100.000%"></i></div><div class="spread"><span>Orders grouped</span><b>15,000,000,000</b></div><div class="track" aria-hidden="true"><i style="background:var(--accent);width:94.414%"></i></div><div class="spread"><span>Orders over 300 units</span><b>636,109</b></div><div class="track" aria-hidden="true"><i style="background:var(--accent);width:53.845%"></i></div><div class="spread"><span>Final result</span><b>100</b></div><div class="track" aria-hidden="true"><i style="background:var(--accent);width:18.556%"></i></div></div></div><p>Each qualifying order carries its sum into the join. The engine can skip the second scan of the line items.</p></figure>
+<h2 id="work">Less work, fewer idle cores</h2>
+<p>I started at scale factor 100, about 100 GB, with the Parquet files already in memory on one Graviton machine. Nothing crosses a network or comes from S3. What's left is the cost of reading columns, grouping rows and joining tables.</p>
+<p>Elapsed time is CPU time divided by the number of cores kept busy. An engine can get faster by needing less CPU, or by leaving fewer cores idle.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table"><table>
+<thead>
+<tr>
+<th scope="col">q18 at SF100</th>
+<th scope="col" style="text-align:right">Trino 484</th>
+<th scope="col" style="text-align:right">Modern</th>
+<th scope="col" style="text-align:right">Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Query CPU</td>
+<td style="text-align:right">183.9 s</td>
+<td style="text-align:right">27.42 s</td>
+<td style="text-align:right">6.7× less</td>
+</tr>
+<tr>
+<td>Average cores busy, of 32</td>
+<td style="text-align:right">7.8</td>
+<td style="text-align:right">28.2</td>
+<td style="text-align:right">3.6× more</td>
+</tr>
+<tr>
+<td>Elapsed</td>
+<td style="text-align:right">23.55 s</td>
+<td style="text-align:right">0.972 s</td>
+<td style="text-align:right">24.2×</td>
+</tr>
+<tr>
+<td>Rows through the exchange</td>
+<td style="text-align:right">928.6 million</td>
+<td style="text-align:right">15.0 million</td>
+<td style="text-align:right"></td>
+</tr>
+<tr>
+<td>Bytes through the exchange</td>
+<td style="text-align:right">19.84 GB</td>
+<td style="text-align:right">0.48 GB</td>
+<td style="text-align:right"></td>
+</tr>
+</tbody>
+</table></div>
+<p>For Modern, 27.42 divided by 0.972 is about 28.2. A core that is waiting for main memory still counts as busy. A core with nothing to run is idle. Time spent by an HTTP thread or the garbage collector isn't in the query's CPU at all.</p>
+<p><em>Times are medians on r9g.8xlarge. The exchange counts for Trino 484 come from an earlier trace.</em></p>
+<h2 id="two-scans">One scan of <code>lineitem</code></h2>
+<p>The SQL mentions <code>lineitem</code> twice. First it adds up the quantity of each order to find the orders over 300. Then it joins those orders back to their lines and adds up the quantities again.</p>
+<p>I first tried sharing the rows. That meant keeping 600 million lines around until I knew which orders qualified. In an early test that plan wrote the lines to disk and read them back. It took 13.9 seconds. Reading the table twice took 5.2.</p>
+<p>There’s a much cheaper thing to keep. For the example order, the subquery has already computed <strong>301</strong>. That’s exactly the number the outer query wants. The <a href="internals.html#rewrites">optimizer</a> carries the order key and 301 forward together. It never has to find those seven lines again.</p>
+<p>The join uses the full grouping key. Each order has one sum, and the outer query needs no other columns from the lines. If it needed the individual prices, for example, this rewrite wouldn’t work.</p>
+<p>An earlier plan shows why choosing the next join is tricky. No statistic says how often a few quantities add up to more than 300, so it assumes that 90% of the groups pass.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table"><table>
+<thead>
+<tr>
+<th scope="col">Orders that pass <code>HAVING</code>, SF100</th>
+<th scope="col" style="text-align:right"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Planner's estimate</td>
+<td style="text-align:right">134,178,823</td>
+</tr>
+<tr>
+<td>Actual</td>
+<td style="text-align:right">6,398</td>
+</tr>
+</tbody>
+</table></div>
+<p>That estimate was off by a factor of 21,000. Expecting a flood of orders, the earlier plan built a hash table of all 15 million customers for just 6,398 qualifying orders.</p>
+<h2 id="grouping">Group 600 million rows</h2>
+<p>The subquery reads two columns and adds up the quantity for each of 150 million orders.</p>
+<p>The usual plan has two steps. Each driver sums what it sees in its own hash table. Then the partial sums go through an exchange to a second set of tables. That works well when a driver sees the same key many times. Here it almost never does. Even shared evenly over 32 drivers, 150 million orders leave each one with nearly five million running sums. That is far more than a CPU cache holds, so most probes wait for main memory.</p>
+<p>Modern replaces both steps with radix aggregation. It needs every row of a group in one task, and on one worker that is easy to arrange.</p>
+<ol>
+<li><strong>Try a small table.</strong> Each driver starts with a table sized for the core's cache. If that table isn't removing at least half the rows, the driver stops using it for a while.</li>
+<li><strong>Scatter.</strong> The driver sends each row to one of a few thousand partitions, chosen by the hash of the order key. It fills a small buffer for each partition and appends full buffers to one log, so the writes stay sequential.</li>
+<li><strong>Group one partition at a time.</strong> Every line of an order is now in the same partition, and one partition needs a much smaller table.</li>
+</ol>
+<p>The seven lines meet in step three. For the example order, the engine now has both the key and the sum, 301. The single-machine plan can finish this grouping without sending partial sums through an exchange.</p>
+<p class="read">Read more: <a href="internals.html#radix">how one q18 row fits in 8 bytes</a>.</p>
+<h2 id="filter">Send the keys back</h2>
+<p>Now the engine knows what the planner didn't. It has the exact list of 6,398 orders.</p>
+<p>Those keys go back to the <code>orders</code> scan as a dynamic filter. Only 6,398 of 150 million orders can contribute to the answer.</p>
+<p>My earlier plan also sent the list to a second scan of <code>lineitem</code>. Only 44,786 lines survived. They were scattered across the table, so the scan still fetched 2.47 GB of compressed Parquet. Reusing the sum lets the engine skip that read entirely.</p>
+
+<p class="read">Read more: <a href="internals.html#filters">when a scan should wait</a> and <a href="internals.html#parquet">what a Parquet reader can skip</a>.</p>
+<h2 id="result">Join, sort, stop</h2>
+<p>The qualifying orders join to their customers. The query wants the 100 highest prices. A tie on price has to survive long enough to compare order dates. The earlier order wins.</p>
+<p>At a sum of 300, the example order never got here. At 301 it did, and its price still has to be ranked against the others.</p>
+<p>A plan with three joins, two aggregations and a sort has turned into a problem about scanning and grouping one table.</p>
+<h2 id="four-workers">Cut the machine into four</h2>
+<p>SF1000 has ten times the data. Both of these clusters have 64 worker vCPUs. One has a single worker and the other has four. The data is on local NVMe, cached before timing. Both engines get the same heap, about 400 GiB on the large worker or 100 GiB on each small one.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table"><table>
+<thead>
+<tr>
+<th scope="col">q18 at SF1000, warm NVMe</th>
+<th scope="col" style="text-align:right">Trino 484</th>
+<th scope="col" style="text-align:right">Modern</th>
+<th scope="col" style="text-align:right">Modern CPU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One 64-vCPU worker (1×16xl)</td>
+<td style="text-align:right">159.8 s</td>
+<td style="text-align:right">11.39 s</td>
+<td style="text-align:right">476 s</td>
+</tr>
+<tr>
+<td>Four 16-vCPU workers (4×4xl)</td>
+<td style="text-align:right">36.2 s</td>
+<td style="text-align:right">21.01 s</td>
+<td style="text-align:right">1,141 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>Trino 484 sends exchange data back to itself over HTTP/2 on the big worker. It keeps about 11 of 64 cores busy. Splitting the same CPU capacity across four machines helps Trino 484, but Modern now spends more than twice as much CPU on the query.</p>
+<figure id="d3" class="diagram" aria-labelledby="title-3"><figcaption id="title-3">The cost of slicing</figcaption><p>Elapsed time on 64 worker vCPUs</p><svg role="img" aria-label="Elapsed seconds from one to four workers. Trino 484, 159.8 to 36.2. Modern, 11.39 to 21.01. StarRocks, 29.2 to 22.7. Doris, 38.6 to 24.8." class="wide-plot" viewBox="0 0 690 370"><text class="" x="172" y="20" text-anchor="middle">1×16xl</text><text class="" x="518" y="20" text-anchor="middle">4×4xl</text><path class="rule" d="M167 340.0 H523"/><text class="tick" x="345.0" y="334.0" text-anchor="middle">0 s</text><path class="rule" d="M167 268.0 H523"/><text class="tick" x="345.0" y="262.0" text-anchor="middle">40 s</text><path class="rule" d="M167 196.0 H523"/><text class="tick" x="159" y="200.0" text-anchor="end">80 s</text><path class="rule" d="M167 124.0 H523"/><text class="tick" x="159" y="128.0" text-anchor="end">120 s</text><path class="rule" d="M167 52.0 H523"/><text class="tick" x="159" y="56.0" text-anchor="end">160 s</text><path class="neutral" stroke-width="2.5" d="M172 52.35999999999996L518 274.84"/><path class="leader" d="M172 52.35999999999996L95 101H88"/><circle class="neutral" cx="172" cy="52.35999999999996" r="4"/><text class="" x="3" y="95" text-anchor="start">Trino 484</text><text class="value neutral" x="3" y="113" text-anchor="start">159.8 s</text><path class="leader" d="M518 274.84L595 194H602"/><circle class="neutral" cx="518" cy="274.84" r="4"/><text class="" x="687" y="188" text-anchor="end">Trino 484</text><text class="value neutral" x="687" y="206" text-anchor="end">36.2 s</text><path class="leader" d="M159 270.52L95 230H88"/><rect class="peer" x="156" y="267.52" width="6" height="6"/><text class="" x="3" y="224" text-anchor="start">Doris</text><text class="value peer" x="3" y="242" text-anchor="start">38.6 s</text><path class="leader" d="M531 295.36L595 241H602"/><rect class="peer" x="528" y="292.36" width="6" height="6"/><text class="" x="687" y="235" text-anchor="end">Doris</text><text class="value peer" x="687" y="253" text-anchor="end">24.8 s</text><path class="leader" d="M147 287.44L95 280H88"/><rect class="peer" x="144" y="284.44" width="6" height="6"/><text class="" x="3" y="274" text-anchor="start">StarRocks</text><text class="value peer" x="3" y="292" text-anchor="start">29.2 s</text><path class="leader" d="M543 299.14L595 287H602"/><rect class="peer" x="540" y="296.14" width="6" height="6"/><text class="" x="687" y="281" text-anchor="end">StarRocks</text><text class="value peer" x="687" y="299" text-anchor="end">22.7 s</text><path class="primary" stroke-width="2.5" d="M172 319.4944L518 302.182"/><path class="leader" d="M172 319.4944L95 334H88"/><circle class="primary" cx="172" cy="319.4944" r="4"/><text class="" x="3" y="328" text-anchor="start">Modern</text><text class="value primary" x="3" y="346" text-anchor="start">11.39 s</text><path class="leader" d="M518 302.182L595 347H602"/><circle class="primary" cx="518" cy="302.182" r="4"/><text class="" x="687" y="341" text-anchor="end">Modern</text><text class="value primary" x="687" y="359" text-anchor="end">21.01 s</text></svg><svg role="img" aria-label="Elapsed seconds from one to four workers. Trino 484, 159.8 to 36.2. Modern, 11.39 to 21.01. StarRocks, 29.2 to 22.7. Doris, 38.6 to 24.8." class="small-plot" viewBox="0 0 336 370"><text class="" x="103" y="20" text-anchor="middle">1×16xl</text><text class="" x="233" y="20" text-anchor="middle">4×4xl</text><path class="rule" d="M98 340.0 H238"/><text class="tick" x="168.0" y="334.0" text-anchor="middle">0 s</text><path class="rule" d="M98 268.0 H238"/><text class="tick" x="168.0" y="262.0" text-anchor="middle">40 s</text><path class="rule" d="M98 196.0 H238"/><text class="tick" x="90" y="200.0" text-anchor="end">80 s</text><path class="rule" d="M98 124.0 H238"/><text class="tick" x="90" y="128.0" text-anchor="end">120 s</text><path class="rule" d="M98 52.0 H238"/><text class="tick" x="90" y="56.0" text-anchor="end">160 s</text><path class="neutral" stroke-width="2.5" d="M103 52.35999999999996L233 274.84"/><path class="leader" d="M103 52.35999999999996L64 101H57"/><circle class="neutral" cx="103" cy="52.35999999999996" r="4"/><text class="" x="3" y="95" text-anchor="start">Trino 484</text><text class="value neutral" x="3" y="113" text-anchor="start">159.8 s</text><path class="leader" d="M233 274.84L272 194H279"/><circle class="neutral" cx="233" cy="274.84" r="4"/><text class="" x="333" y="188" text-anchor="end">Trino 484</text><text class="value neutral" x="333" y="206" text-anchor="end">36.2 s</text><path class="leader" d="M90 270.52L64 230H57"/><rect class="peer" x="87" y="267.52" width="6" height="6"/><text class="" x="3" y="224" text-anchor="start">Doris</text><text class="value peer" x="3" y="242" text-anchor="start">38.6 s</text><path class="leader" d="M246 295.36L272 241H279"/><rect class="peer" x="243" y="292.36" width="6" height="6"/><text class="" x="333" y="235" text-anchor="end">Doris</text><text class="value peer" x="333" y="253" text-anchor="end">24.8 s</text><path class="leader" d="M78 287.44L64 280H57"/><rect class="peer" x="75" y="284.44" width="6" height="6"/><text class="" x="3" y="271" text-anchor="start">StarRocks</text><text class="value peer" x="3" y="289" text-anchor="start">29.2 s</text><path class="leader" d="M258 299.14L272 287H279"/><rect class="peer" x="255" y="296.14" width="6" height="6"/><text class="" x="333" y="281" text-anchor="end">StarRocks</text><text class="value peer" x="333" y="299" text-anchor="end">22.7 s</text><path class="primary" stroke-width="2.5" d="M103 319.4944L233 302.182"/><path class="leader" d="M103 319.4944L64 334H57"/><circle class="primary" cx="103" cy="319.4944" r="4"/><text class="" x="3" y="328" text-anchor="start">Modern</text><text class="value primary" x="3" y="346" text-anchor="start">11.39 s</text><path class="leader" d="M233 302.182L272 347H279"/><circle class="primary" cx="233" cy="302.182" r="4"/><text class="" x="333" y="341" text-anchor="end">Modern</text><text class="value primary" x="333" y="359" text-anchor="end">21.01 s</text></svg><p>StarRocks and Doris were measured earlier, on separate clusters.</p></figure>
+<p>On four workers the seven lines can start on different machines. To test the order against 300, the engine has to bring all its contributions to the same worker. That means partitioning by order key and moving data over the network. The new plan saves the second scan on every worker. It still has to do that first exchange.</p>
+<p>Three things keep the cost down.</p>
+<ul>
+<li>Local aggregation can combine contributions to the same order before sending them.</li>
+<li>Pages headed for a consumer on the same worker can pass directly to it without serialization.</li>
+<li>For pages that cross the network, <a href="internals.html#exchange">packing</a> leaves out unused bits.</li>
+
+</ul>
+<p>On four workers Modern uses about 29% less CPU than Trino 484 and keeps 22% more cores busy. Together those account for the 1.72× speedup.</p>
+<p>StarRocks took 22.7 seconds and Doris 24.8 on four workers. On one worker they took 29.2 and 38.6 seconds. All three comparisons used the same worker types on separate clusters.</p>
+
+<h2 id="ten-terabytes">Ten terabytes</h2>
+<p>At SF10000 the scan has 60 billion lines and the grouping has 15 billion orders. Even on eight workers with 32 drivers each, that leaves tens of millions of groups per driver.</p>
+<p>Trino 484, Doris and StarRocks all ran out of memory while filling the cache. An earlier Modern build also ran out of memory on q18. The build I measured <a href="internals.html#memory">needs less memory to double its tables</a>. I also gave it 1 TB of NVMe per worker for spill. Because both changed at once, I can’t say how much each helped on its own. I didn’t try Trino 484 with spill enabled, so there is no speedup to report.</p>
+<p>Removing the second scan also cut the task count from 57 to 41. On the pass with data caches off, the query read 265 GiB from S3, down from 376 GiB in the build before the rewrite. The grouping still has to fit or spill.</p>
+<div class="table-wrap wide" tabindex="0" role="region" aria-label="Data table"><table>
+<thead>
+<tr>
+<th scope="col">Pass</th>
+<th>Elapsed</th><th>Peak reservation</th><th>Spilled</th><th>V2 tasks</th></tr></thead><tbody>
+<tr><td>Cache fill</td><td>112.0 s</td><td>958.6 GiB</td><td>62.3 GiB</td><td>41/41</td></tr><tr><td>Warm 1</td><td>112.9 s</td><td>950.9 GiB</td><td>64.0 GiB</td><td>41/41</td></tr><tr><td>Warm 2</td><td>116.2 s</td><td>953.2 GiB</td><td>75.8 GiB</td><td>41/41</td></tr><tr><td>Cold S3</td><td>116.8 s</td><td>949.6 GiB</td><td>64.0 GiB</td><td>41/41</td></tr></tbody>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</table></div>
+<p>Peak reservation measures memory held at one instant across all eight workers. Spilled bytes count data written over the entire run. The cache fill had the highest peak reservation and wrote the least data to disk.</p>
+<figure id="d4" class="diagram" aria-labelledby="title-4"><figcaption id="title-4">How much went to disk?</figcaption><div class="spread"><span>Cache fill</span><b>62.3 GiB</b></div><div class="track" aria-hidden="true"><i style="background:var(--accent);width:82.190%"></i></div><div class="spread"><span>Warm 1</span><b>64.0 GiB</b></div><div class="track" aria-hidden="true"><i style="background:var(--accent);width:84.433%"></i></div><div class="spread"><span>Warm 2</span><b>75.8 GiB</b></div><div class="track" aria-hidden="true"><i style="background:var(--accent);width:100.000%"></i></div><div class="spread"><span>Cold S3</span><b>64.0 GiB</b></div><div class="track" aria-hidden="true"><i style="background:var(--accent);width:84.433%"></i></div></figure>
+<p>Trino 484 and StarRocks ran out of memory on every pass. Doris finished in 153.0 seconds with a warm cache and 203.7 seconds with the cache off. All four Modern passes returned 100 rows. The limit cuts through orders that tie on price and date, so passes can return different ones. Against the previous build, every sort key and every row above the final tie matched.</p>
+<h2 id="other-routes">Other routes</h2>
+<p>One query can't show everything. Each of these isolates a different idea.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table"><table>
+<thead>
+<tr>
+<th scope="col">Query</th>
+<th scope="col">What changes</th>
+<th scope="col">Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TPC-DS q88</td>
+<td>Eight scans of one table become one</td>
+<td><a href="internals.html#rewrites">Scan fusion</a></td>
+</tr>
+<tr>
+<td>TPC-H q05</td>
+<td>Five nations filter two large tables before any join</td>
+<td><a href="internals.html#reduction">Read a small table again</a></td>
+</tr>
+<tr>
+<td>TPC-DS q35</td>
+<td>A small file left one core with every join above the scan</td>
+<td><a href="internals.html#parquet">Divide by rows</a></td>
+</tr>
+<tr>
+<td>TPC-DS q76</td>
+<td><code>IS NULL</code> answered without decoding a value</td>
+<td><a href="internals.html#parquet">Nulls without values</a></td>
+</tr>
+<tr>
+<td>ClickBench Q24</td>
+<td>The current cutoff of a <code>LIMIT</code> reaches the open Parquet file</td>
+<td><a href="internals.html#sort">A live bound</a></td>
+</tr>
+<tr>
+<td>ClickBench Q18</td>
+<td>Any ten groups will do, so most rows are dropped before grouping</td>
+<td><a href="internals.html#runs">Stop at the first K</a></td>
+</tr>
+<tr>
+<td>TPC-H q01</td>
+<td>The same loop ran at a different speed in every JVM</td>
+<td><a href="internals.html#jit">Keeping a loop compiled</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="suites">What a cluster keeps</h2>
+<p>The two factors work for whole suites too.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table"><table>
+<thead>
+<tr>
+<th scope="col">Modern against Trino 484</th>
+<th scope="col" style="text-align:right">Less CPU</th>
+<th scope="col" style="text-align:right">More cores busy</th>
+<th scope="col" style="text-align:right">Elapsed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SF100, one 32-vCPU machine, 168 queries</td>
+<td style="text-align:right">3.36×</td>
+<td style="text-align:right">2.09×</td>
+<td style="text-align:right">7.02×</td>
+</tr>
+<tr>
+<td>SF1000 TPC-H, one 64-vCPU worker</td>
+<td style="text-align:right">2.69×</td>
+<td style="text-align:right">3.76×</td>
+<td style="text-align:right">10.10×</td>
+</tr>
+<tr>
+<td>SF1000 TPC-DS, one 64-vCPU worker</td>
+<td style="text-align:right">4.72×</td>
+<td style="text-align:right">1.87×</td>
+<td style="text-align:right">8.84×</td>
+</tr>
+<tr>
+<td>SF1000 TPC-H, four 16-vCPU workers</td>
+<td style="text-align:right">2.50×</td>
+<td style="text-align:right">1.02×</td>
+<td style="text-align:right">2.55×</td>
+</tr>
+<tr>
+<td>SF1000 TPC-DS, four 16-vCPU workers</td>
+<td style="text-align:right">4.26×</td>
+<td style="text-align:right">1.01×</td>
+<td style="text-align:right">4.30×</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>Suite totals, warm data, equal heap sizes in each row. The middle column is the elapsed ratio divided by the CPU ratio.</em></p>
+<p>On four workers both builds kept about the same number of cores busy. Almost all the gain came from needing less CPU. On one worker the ratio also reflects time Trino 484 spent waiting on loopback HTTP.</p>
+<p>Every suite ran one query at a time. None of this describes a busy cluster with many users.</p>
+<h2 id="losses">Where Modern still loses</h2>
+<p><strong>StarRocks wins a lot of single queries.</strong> Modern has the lower total in all of these rows. At SF1000 on four workers those totals are 116.4 seconds against 146.8 for TPC-H, and 114.4 against 148.7 for TPC-DS. Query by query it is much closer.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table"><table>
+<thead>
+<tr>
+<th scope="col">Queries where StarRocks is faster</th>
+<th scope="col" style="text-align:right">TPC-H</th>
+<th scope="col" style="text-align:right">TPC-DS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SF1000, one worker, warm</td>
+<td style="text-align:right">5 of 22</td>
+<td style="text-align:right">32 of 103</td>
+</tr>
+<tr>
+<td>SF1000, four workers, warm, 100 GiB Trino heap</td>
+<td style="text-align:right">7 of 22</td>
+<td style="text-align:right">47 of 103</td>
+</tr>
+<tr>
+<td>SF10000, eight workers, first pass from S3</td>
+<td style="text-align:right">1 of 20</td>
+<td style="text-align:right">40 of 103</td>
+</tr>
+<tr>
+<td>SF10000, eight workers, warm</td>
+<td style="text-align:right">1 of 20</td>
+<td style="text-align:right">31 of 102</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>Only queries both engines finished. StarRocks ran on its own clusters of the same shape.</em></p>
+<p>At 10 TB, Modern had the lowest total and geometric mean in all six comparisons. Even so, StarRocks beat it on 40 of the 103 TPC-DS queries while filling the cache.</p>
+<p>At 1 TB, StarRocks took 179.8 s on TPC-H and 198.6 s on TPC-DS. Modern took 186.7 and 245.6 s. The <a href="benchmarks.html#direct-s3">cache settings differed</a>. StarRocks was filling an empty cache while Modern read directly from S3 with the cache off.</p>
+<p><strong>ClickHouse wins most of ClickBench.</strong> On the same Iceberg files it is faster on 34 of 43 queries. Modern's lower total depends on Q29 and Q30.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table"><table>
+<thead>
+<tr>
+<th scope="col">ClickBench, original files, one 32-vCPU machine</th>
+<th scope="col" style="text-align:right">Total</th>
+<th scope="col" style="text-align:right">Without Q29 and Q30</th>
+<th scope="col" style="text-align:right">Geometric mean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ClickHouse</td>
+<td style="text-align:right">8.33 s</td>
+<td style="text-align:right">5.19 s</td>
+<td style="text-align:right">75.2 ms</td>
+</tr>
+<tr>
+<td>Modern</td>
+<td style="text-align:right">7.54 s</td>
+<td style="text-align:right">6.54 s</td>
+<td style="text-align:right">98.1 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>Q06 is <code>COUNT(DISTINCT SearchPhrase)</code>. ClickHouse's exact count stores a 128-bit hash of each phrase and never compares the text. A collision would give a wrong count, though the chance is negligible. Trino compares the text and pays for it.</em></p>
+<p><strong>A few queries are slower than in Trino 484.</strong> Most of them read S3 with no cache.</p>
+<ul>
+<li>At 1 TB with the cache off, TPC-H q06 took 1.71 seconds on Modern against 1.24 on Trino 484. Four TPC-DS queries were slower by less than 0.3 seconds each.</li>
+<li>At 10 TB, Trino 484 was faster on one TPC-H query with the cache off and one TPC-DS query in each of the two cache modes that used NVMe.</li>
+
+</ul>
+<p><strong>Even a change that helps overall can hurt a query.</strong> In an earlier build I measured the <a href="beyond.html#batch-compiler">batch compiler</a> both ways on one machine. It saved half a second across the three suites, but ClickBench Q40 consistently rose from 99 to 110 ms. In the latest build Q40 took 77 ms with the compiler on.</p>
+<p><a href="benchmarks.html">Compare every query</a> or continue to <a href="internals.html">Engine details</a>.</p>
+
+<div class="legacy"><p id="optimizer"><a href="internals.html#planner">Continue to Engine details</a></p><p id="distribution"><a href="internals.html#planner">Continue to Engine details</a></p><p id="workers"><a href="internals.html#threads">Continue to Engine details</a></p><p id="execution"><a href="internals.html#execution">Continue to Engine details</a></p><p id="memory"><a href="internals.html#memory">Continue to Engine details</a></p><p id="expressions"><a href="internals.html#expressions">Continue to Engine details</a></p><p id="exchange"><a href="internals.html#exchange">Continue to Engine details</a></p><p id="disk-cache"><a href="internals.html#disk-cache">Continue to Engine details</a></p><p id="parquet"><a href="internals.html#parquet">Continue to Engine details</a></p><p id="operators"><a href="internals.html#aggregation">Continue to Engine details</a></p><p id="control-plane"><a href="beyond.html#control-plane">Continue to Beyond the benchmarks</a></p><p id="movement"><a href="beyond.html#movement">Continue to Beyond the benchmarks</a></p><p id="adaptive"><a href="beyond.html#adaptive">Continue to Beyond the benchmarks</a></p><p id="replanning-results"><a href="beyond.html#adaptive">Continue to Beyond the benchmarks</a></p></div></article>
+</div>
+</main>
+<footer><div class="wrap"><a class="brand" href="index.html"><img src="assets/trino.svg" width="24" height="36" alt="">Modern Trino</a><nav aria-label="Footer"><a href="index.html">Overview</a>
+      <a href="benchmarks.html">Benchmarks</a>
+      <a href="architecture.html" aria-current="page">Architecture</a>
+      <a href="configuration.html">Configuration</a>
+      <a href="about.html">About</a></nav><a href="#main">Back to top ↑</a></div></footer>
+</body>
+</html>

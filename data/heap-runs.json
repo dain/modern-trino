@@ -1,0 +1,289 @@
+{
+  "snapshot": "2026-12-29",
+  "engine": "Modern Trino",
+  "commit": "8121489ee68",
+  "jdk": 25,
+  "workers": 4,
+  "workerType": "r9gd.4xlarge",
+  "coordinatorCollector": "G1",
+  "clients": 1,
+  "scaleFactor": 1000,
+  "suites": {
+    "tpch": "All 22 queries",
+    "tpcdsSubset": [
+      "q08",
+      "q19",
+      "q76"
+    ]
+  },
+  "method": "Two timed passes per block. Each setting appears in two blocks in reverse order. Cold passes excluded. Compute medians separately for each suite and setting. Individual pass counters are rounded.",
+  "units": {
+    "wallSeconds": "Elapsed seconds per pass",
+    "cpuSeconds": "Query CPU seconds per pass",
+    "nvmeReadGB": "Total GB read from NVMe across workers per pass",
+    "meanPageCacheGiB": "Mean combined Linux page cache across workers in GiB during the pass",
+    "spilledGiB": "GiB spilled per pass"
+  },
+  "workerSettings": {
+    "g1-100": [
+      "-Xms100G",
+      "-Xmx100G",
+      "-XX:+AlwaysPreTouch"
+    ],
+    "g1-64": [
+      "-Xms64G",
+      "-Xmx64G",
+      "-XX:+AlwaysPreTouch"
+    ],
+    "zgc": [
+      "-XX:+UseZGC",
+      "-XX:+ZUncommit",
+      "-XX:ZUncommitDelay=5",
+      "-XX:SoftMaxHeapSize=48G",
+      "-Xmx100G"
+    ]
+  },
+  "gc": "Over a block, pauses totaled about 8 ms per worker with ZGC and 5–6 s with G1. No ZGC allocation stalls.",
+  "passes": [
+    {
+      "setting": "g1-100",
+      "block": 1,
+      "suite": "tpch",
+      "wallSeconds": 130.5,
+      "cpuSeconds": 5687,
+      "nvmeReadGB": 617.3,
+      "meanPageCacheGiB": 70.4,
+      "spilledGiB": 0.0
+    },
+    {
+      "setting": "g1-100",
+      "block": 1,
+      "suite": "tpcdsSubset",
+      "wallSeconds": 4.9,
+      "cpuSeconds": 90,
+      "nvmeReadGB": 29.3,
+      "meanPageCacheGiB": 64.3,
+      "spilledGiB": 0.0
+    },
+    {
+      "setting": "g1-100",
+      "block": 1,
+      "suite": "tpch",
+      "wallSeconds": 128.0,
+      "cpuSeconds": 5643,
+      "nvmeReadGB": 626.7,
+      "meanPageCacheGiB": 70.0,
+      "spilledGiB": 0.0
+    },
+    {
+      "setting": "g1-100",
+      "block": 1,
+      "suite": "tpcdsSubset",
+      "wallSeconds": 4.2,
+      "cpuSeconds": 86,
+      "nvmeReadGB": 32.4,
+      "meanPageCacheGiB": 66.4,
+      "spilledGiB": 0.0
+    },
+    {
+      "setting": "g1-64",
+      "block": 2,
+      "suite": "tpch",
+      "wallSeconds": 124.4,
+      "cpuSeconds": 5696,
+      "nvmeReadGB": 208.9,
+      "meanPageCacheGiB": 187.5,
+      "spilledGiB": 0.0
+    },
+    {
+      "setting": "g1-64",
+      "block": 2,
+      "suite": "tpcdsSubset",
+      "wallSeconds": 5.3,
+      "cpuSeconds": 111,
+      "nvmeReadGB": 31.6,
+      "meanPageCacheGiB": 218.1,
+      "spilledGiB": 0.0
+    },
+    {
+      "setting": "g1-64",
+      "block": 2,
+      "suite": "tpch",
+      "wallSeconds": 124.0,
+      "cpuSeconds": 5708,
+      "nvmeReadGB": 110.4,
+      "meanPageCacheGiB": 218.9,
+      "spilledGiB": 0.0
+    },
+    {
+      "setting": "g1-64",
+      "block": 2,
+      "suite": "tpcdsSubset",
+      "wallSeconds": 4.2,
+      "cpuSeconds": 86,
+      "nvmeReadGB": 32.3,
+      "meanPageCacheGiB": 219.1,
+      "spilledGiB": 0.0
+    },
+    {
+      "setting": "zgc",
+      "block": 3,
+      "suite": "tpch",
+      "wallSeconds": 123.9,
+      "cpuSeconds": 5876,
+      "nvmeReadGB": 30.2,
+      "meanPageCacheGiB": 256.8,
+      "spilledGiB": 0.0
+    },
+    {
+      "setting": "zgc",
+      "block": 3,
+      "suite": "tpcdsSubset",
+      "wallSeconds": 4.3,
+      "cpuSeconds": 109,
+      "nvmeReadGB": 2.6,
+      "meanPageCacheGiB": 267.4,
+      "spilledGiB": 0.0
+    },
+    {
+      "setting": "zgc",
+      "block": 3,
+      "suite": "tpch",
+      "wallSeconds": 123.7,
+      "cpuSeconds": 5915,
+      "nvmeReadGB": 3.3,
+      "meanPageCacheGiB": 271.6,
+      "spilledGiB": 0.0
+    },
+    {
+      "setting": "zgc",
+      "block": 3,
+      "suite": "tpcdsSubset",
+      "wallSeconds": 3.6,
+      "cpuSeconds": 96,
+      "nvmeReadGB": 1.4,
+      "meanPageCacheGiB": 275.1,
+      "spilledGiB": 0.0
+    },
+    {
+      "setting": "zgc",
+      "block": 4,
+      "suite": "tpch",
+      "wallSeconds": 123.2,
+      "cpuSeconds": 5888,
+      "nvmeReadGB": 1.7,
+      "meanPageCacheGiB": 277.5,
+      "spilledGiB": 0.0
+    },
+    {
+      "setting": "zgc",
+      "block": 4,
+      "suite": "tpcdsSubset",
+      "wallSeconds": 4.3,
+      "cpuSeconds": 108,
+      "nvmeReadGB": 0.4,
+      "meanPageCacheGiB": 279.1,
+      "spilledGiB": 0.0
+    },
+    {
+      "setting": "zgc",
+      "block": 4,
+      "suite": "tpch",
+      "wallSeconds": 124.8,
+      "cpuSeconds": 6027,
+      "nvmeReadGB": 2.1,
+      "meanPageCacheGiB": 280.3,
+      "spilledGiB": 0.0
+    },
+    {
+      "setting": "zgc",
+      "block": 4,
+      "suite": "tpcdsSubset",
+      "wallSeconds": 3.7,
+      "cpuSeconds": 96,
+      "nvmeReadGB": 0.5,
+      "meanPageCacheGiB": 281.6,
+      "spilledGiB": 0.0
+    },
+    {
+      "setting": "g1-64",
+      "block": 5,
+      "suite": "tpch",
+      "wallSeconds": 124.3,
+      "cpuSeconds": 5721,
+      "nvmeReadGB": 88.0,
+      "meanPageCacheGiB": 219.7,
+      "spilledGiB": 0.0
+    },
+    {
+      "setting": "g1-64",
+      "block": 5,
+      "suite": "tpcdsSubset",
+      "wallSeconds": 5.2,
+      "cpuSeconds": 111,
+      "nvmeReadGB": 26.7,
+      "meanPageCacheGiB": 219.2,
+      "spilledGiB": 0.0
+    },
+    {
+      "setting": "g1-64",
+      "block": 5,
+      "suite": "tpch",
+      "wallSeconds": 123.2,
+      "cpuSeconds": 5694,
+      "nvmeReadGB": 110.6,
+      "meanPageCacheGiB": 219.4,
+      "spilledGiB": 0.0
+    },
+    {
+      "setting": "g1-64",
+      "block": 5,
+      "suite": "tpcdsSubset",
+      "wallSeconds": 3.7,
+      "cpuSeconds": 86,
+      "nvmeReadGB": 21.2,
+      "meanPageCacheGiB": 219.4,
+      "spilledGiB": 0.0
+    },
+    {
+      "setting": "g1-100",
+      "block": 6,
+      "suite": "tpch",
+      "wallSeconds": 131.5,
+      "cpuSeconds": 5734,
+      "nvmeReadGB": 580.1,
+      "meanPageCacheGiB": 72.5,
+      "spilledGiB": 0.0
+    },
+    {
+      "setting": "g1-100",
+      "block": 6,
+      "suite": "tpcdsSubset",
+      "wallSeconds": 4.8,
+      "cpuSeconds": 110,
+      "nvmeReadGB": 32.5,
+      "meanPageCacheGiB": 72.5,
+      "spilledGiB": 0.0
+    },
+    {
+      "setting": "g1-100",
+      "block": 6,
+      "suite": "tpch",
+      "wallSeconds": 137.3,
+      "cpuSeconds": 5923,
+      "nvmeReadGB": 577.9,
+      "meanPageCacheGiB": 72.2,
+      "spilledGiB": 0.0
+    },
+    {
+      "setting": "g1-100",
+      "block": 6,
+      "suite": "tpcdsSubset",
+      "wallSeconds": 3.9,
+      "cpuSeconds": 86,
+      "nvmeReadGB": 30.1,
+      "meanPageCacheGiB": 72.1,
+      "spilledGiB": 0.0
+    }
+  ]
+}

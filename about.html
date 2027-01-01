@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About Modern Trino</title>
+  <meta name="description" content="Why I started rewriting Trino’s execution engine, the work I built on and what’s in Trino today.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Modern Trino">
+  <meta property="og:title" content="About Modern Trino">
+  <meta property="og:description" content="Why I started rewriting Trino’s execution engine, the work I built on and what’s in Trino today.">
+  <meta property="og:image" content="https://dain.github.io/modern-trino/assets/modern-trino-rabbit.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Trino rabbit centered between curved pink and navy stripes.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://dain.github.io/modern-trino/assets/modern-trino-rabbit.png">
+  <link rel="image_src" href="https://dain.github.io/modern-trino/assets/modern-trino-rabbit.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/trino-stripes-icon.png">
+  <link rel="icon" href="assets/trino.svg">
+  <link rel="preload" href="assets/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=2bce4878">
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('trino-v2-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') } catch {}</script>
+  <script defer src="app.js?v=9557cb56"></script>
+  <script defer src="analytics.js?v=9b31a752"></script>
+</head>
+<body data-page="about">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap mast">
+    <a class="brand" href="index.html" aria-label="Modern Trino home"><img src="assets/trino.svg" width="31" height="46" alt="">Trino</a>
+    <nav aria-label="Primary" id="menu">
+      <a href="index.html">Overview</a>
+      <a href="benchmarks.html">Benchmarks</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="configuration.html">Configuration</a>
+      <a href="about.html" aria-current="page">About</a>
+    </nav>
+    <div class="tools">
+      <a class="repo" href="https://github.com/trinodb/trino/issues/33101" aria-label="Tracking issue #33101 for Trino engine modernization on GitHub" title="Trino engine modernization #33101"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.4-1.34-1.77-1.34-1.77-1.09-.74.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.08 1.83 2.82 1.3 3.51.99.11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.4 11.4 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.3c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg>Tracking issue</a>
+      <button class="icon" id="theme" aria-label="Use dark theme"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path class="moon" d="M21 14A9.3 9.3 0 0 1 10 3a9.25 9.25 0 1 0 11 11Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g></svg></button>
+      <button id="toggle" class="icon" aria-label="Navigation" aria-expanded="false" aria-controls="menu"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap">
+<div class="byline">
+  <span>Experimental work by <a href="https://github.com/dain/trino" aria-label="Dain Sundstrom’s Trino repository on GitHub" title="Dain’s Trino repository on GitHub">Dain Sundstrom<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.4-1.34-1.77-1.34-1.77-1.09-.74.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.08 1.83 2.82 1.3 3.51.99.11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.4 11.4 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.3c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a></span>
+  <a href="https://www.linkedin.com/in/dainsundstrom/" aria-label="LinkedIn profile for Dain Sundstrom" title="Dain Sundstrom on LinkedIn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M1.77 0h20.46A1.77 1.77 0 0 1 24 1.77v20.46A1.77 1.77 0 0 1 22.23 24H1.77A1.77 1.77 0 0 1 0 22.23V1.77A1.77 1.77 0 0 1 1.77 0ZM5.34 3.29a2.06 2.06 0 1 0 0 4.12 2.06 2.06 0 0 0 0-4.12ZM3.56 8.98h3.56v11.46H3.56ZM9.35 8.98h3.41v1.57h.05c.47-.9 1.63-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35Z"/></svg></a>
+</div>
+<div class="intro">
+  <h1>About Modern Trino</h1>
+  <p>What would I do differently if I were writing Trino’s execution engine today?</p>
+</div>
+<div class="book">
+  <aside><nav aria-label="On this page">
+    <a href="#how-it-started">How it started</a>
+    <a href="#earlier-work">Building on earlier work</a>
+    <a href="#in-trino">What’s in Trino today</a>
+  </nav></aside>
+  <article>
+<section id="how-it-started"><h2>How it started</h2>
+  <p>I’d been talking about rewriting Trino’s execution engine for years. What finally got me started was <a href="https://github.com/trinodb/trino/pull/30309">Raunaq Morarka’s work on Top N</a>. If I ask for the comments on the ten most expensive orders, why read every comment before I know which ten orders to keep? Raunaq found a way to put off that work. I wrote the original engine, and I could see how much harder it made his job.</p>
+  <p>I wanted <a href="internals.html#work-movement">hard limits on CPU and memory</a> so one runaway query couldn’t take over a worker. I also wanted to change those limits while a query was running. If a higher-priority query came along, could I shrink a join’s memory budget and let it <a href="internals.html#memory">spill part of its hash table to disk</a> without starting over?</p>
+  <p>Writing an operator should be easier, too. Say I’m halfway through a loop in that join and I need to wait for memory. In the original engine, I’d have to save my place, return to the driver and write code to pick up where I left off. With <a href="internals.html#threads">virtual threads</a>, I can wait right there in the loop. Java keeps my place on the stack.</p>
+  <p>I wanted the engine to run on Spot instances from day one. If a worker got an interruption notice halfway through that join, could I <a href="beyond.html#movement">move its work to another worker</a> and keep going? That got me thinking about <a href="beyond.html#skew">adaptive joins</a>. Why wait for an interruption? If one worker got most of the rows, could I spread that work across several workers while the join was running?</p>
+  <p>The benchmarks kept giving me new things to work on. As the engine got faster, <a href="internals.html#exchange">moving data between workers</a> took a bigger share of query time. That led me to the scheduler and the <a href="internals.html#planner">optimizer</a>. Sometimes the best way to speed up a query was to <a href="architecture.html#two-scans">skip a whole scan</a>.</p>
+</section>
+<section id="earlier-work"><h2>Building on earlier work</h2>
+  <p>I built on years of work by other Trino contributors. Here are some of the changes and proposals that shaped my experiments.</p>
+  <p><strong>Grouping.</strong> <a href="https://github.com/pettyjamesm">James Petty</a> made Trino compute hashes in batches (<a href="https://github.com/trinodb/trino/pull/19302">#19302</a>) and moved key records out of the hash table to save memory (<a href="https://github.com/trinodb/trino/pull/25127">#25127</a>). The new lookup code batches the probes as well.</p>
+  <p><strong>Sorting and exchange.</strong> <a href="https://github.com/wendigo">Mateusz Gajewski</a> added sort key prefixes (<a href="https://github.com/trinodb/trino/pull/30210">#30210</a>), changed how Trino merges sorted runs (<a href="https://github.com/trinodb/trino/pull/32249">#32249</a>) and removed HTTP from same-worker exchanges (<a href="https://github.com/trinodb/trino/pull/30183">#30183</a>).</p>
+  <p><strong>Columnar filters.</strong> <a href="https://github.com/raunaqmorarka">Raunaq Morarka</a> taught Trino to evaluate parts of a filter one column at a time (<a href="https://github.com/trinodb/trino/pull/21375">#21375</a>). The SIMD loops compare several values in that column with one instruction.</p>
+  <p><strong>Parquet.</strong> <a href="https://github.com/trinodb/trino/commit/6eb42f2aeca9a07a53249ae4bd56c13c8f002335">James Taylor</a> used column indexes to skip pages. <a href="https://github.com/jshmchenxi">Xi Chen</a> enabled that path for Iceberg (<a href="https://github.com/trinodb/trino/pull/30971">#30971</a>). Mateusz used the offset index to skip whole pages when seeking (<a href="https://github.com/trinodb/trino/pull/32078">#32078</a>).</p>
+  <p><strong>Dynamic filters.</strong> <a href="https://github.com/rzeyde-varada">Roman Zeyde</a> let a scan wait for a filter (<a href="https://github.com/trinodb/trino/pull/3414">#3414</a>). <a href="https://github.com/sopel39">Karol Sobczak</a> added lazy dynamic filters on the coordinator (<a href="https://github.com/trinodb/trino/pull/4224">#4224</a>). Raunaq sent filters from the coordinator to workers (<a href="https://github.com/trinodb/trino/pull/5183">#5183</a>) and applied them to individual rows (<a href="https://github.com/trinodb/trino/pull/22411">#22411</a>).</p>
+  <h3 id="top-n">Top N and the scan</h3>
+  <p>Trino can already ask a connector to do the sort and limit. <a href="https://github.com/Parth-Brahmbhatt">Parth Brahmbhatt</a> added the connector API and optimizer rule (<a href="https://github.com/trinodb/trino/pull/4249">#4249</a>). <a href="https://github.com/wendigo">Mateusz Gajewski</a> added support in JDBC connectors (<a href="https://github.com/trinodb/trino/pull/6847">#6847</a>).</p>
+  <p>Several Trino contributors have proposed a different approach. Trino keeps the best rows it has seen and tells the scan how good a row has to be to make the cut. I tried sending that cutoff back to split generation in June.</p>
+  <p><a href="https://github.com/grantatspothero">@grantatspothero</a> proposed filtering rows at the scan (<a href="https://github.com/trinodb/trino/pull/31447">#31447</a>). Mateusz proposed checking the cutoff between Parquet row groups (<a href="https://github.com/trinodb/trino/pull/32250">#32250</a>). <a href="https://github.com/ovaladares">@ovaladares</a> proposed sharing the cutoff across tasks (<a href="https://github.com/trinodb/trino/pull/32663">#32663</a>) using <a href="https://github.com/martint">Martin Traverso</a>’s framework for passing runtime constraints between operators (<a href="https://github.com/trinodb/trino/pull/31183">#31183</a>).</p>
+  <p><a href="https://github.com/raunaqmorarka">Raunaq Morarka</a> tackled a related cost in <a href="https://github.com/trinodb/trino/pull/30309">#30309</a>. Once a scan reads the sort keys, a partial Top N can decide which rows to keep before it decodes the other columns. That can save work even on pages the scan can’t skip.</p>
+</section>
+<section id="in-trino"><h2>What’s in Trino today</h2>
+  <p>Modern Trino is my experiment. Trino contributors review and merge individual changes on their own merits. The community hasn’t yet had a broader discussion about adopting the design as a whole.</p>
+  <p>Trino’s main branch includes the <a href="internals.html#execution">V2 execution engine</a> behind an experimental setting. For the benchmarks, I enabled V2 and the <a href="internals.html#planner">Cascades optimizer</a> together in <a href="https://github.com/dain/trino/commit/71dd90b32ddf78669f5a7920aa17f3589346014b"><code>71dd90b32dd</code></a> on <a href="https://github.com/dain/trino/tree/user/dain/modern"><code>user/dain/modern</code></a>. Both are <a href="configuration.html#preview">off by default</a>. <strong>Making either one the default is a separate community decision.</strong></p>
+  <p>Other changes, including flat sort buffers and columnar filters, are already on by default where supported. You can <a href="configuration.html#session">check what your release supports</a>.</p>
+  <p>For the latest issues and pull requests, follow <a href="https://github.com/trinodb/trino/issues/33101">Trino’s engine modernization issue #33101</a> on GitHub.</p>
+</section>
+</article>
+</div>
+</main>
+<footer><div class="wrap"><a class="brand" href="index.html"><img src="assets/trino.svg" width="24" height="36" alt="">Modern Trino</a><nav aria-label="Footer"><a href="index.html">Overview</a>
+      <a href="benchmarks.html">Benchmarks</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="configuration.html">Configuration</a>
+      <a href="about.html" aria-current="page">About</a></nav><a href="#main">Back to top ↑</a></div></footer>
+</body>
+</html>

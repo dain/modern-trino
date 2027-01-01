@@ -1,0 +1,66 @@
+{
+  "snapshot": "2026-12-28",
+  "profiles": [
+    {
+      "name": "A",
+      "storage": "Local memory",
+      "description": "Smaller pages let the column index skip more rows. With 128 KiB pages and Zstd level 9, ClickBench Q37–43 took 14% less wall time and 20% less CPU. With mixed codecs, TPC-H used 16% less CPU than the control. It also read 42% more bytes, and the files grew by about 15%.",
+      "results": [
+        {
+          "layout": "1 MB, Zstd 3",
+          "tpchMs": 19412,
+          "clickbenchMs": 8334,
+          "sizePercentOfOriginal": 99.9
+        },
+        {
+          "layout": "1 MB, Zstd 9",
+          "tpchMs": 18685,
+          "clickbenchMs": 8144,
+          "sizePercentOfOriginal": 93.2
+        },
+        {
+          "layout": "128 KiB, Zstd 9",
+          "tpchMs": 18481,
+          "clickbenchMs": 7854,
+          "sizePercentOfOriginal": 94.5
+        },
+        {
+          "layout": "128 KiB, mixed",
+          "tpchMs": 16441,
+          "clickbenchMs": 7762,
+          "sizePercentOfOriginal": 114.7
+        }
+      ]
+    },
+    {
+      "name": "B",
+      "storage": "Remote S3",
+      "description": "With Zstd level 9 alone, the files were about 7% smaller. Smaller pages helped TPC-H but cost ClickBench 1.2% versus the control. The S3 tests excluded mixed codecs. In a separate ClickBench sweep, reducing the default 8 MB buffer to 1 MB raised GETs from 22,123 to 45,114. Prefetch stayed at its default of 128. With one pass per setting on one worker, wall times varied by about 10%.",
+      "results": [
+        {
+          "layout": "1 MB, Zstd 3",
+          "tpchMs": 64358,
+          "clickbenchMs": 28192,
+          "sizePercentOfOriginal": 99.9
+        },
+        {
+          "layout": "1 MB, Zstd 9",
+          "tpchMs": 59266,
+          "clickbenchMs": 26765,
+          "sizePercentOfOriginal": 93.2
+        },
+        {
+          "layout": "128 KiB, Zstd 9",
+          "tpchMs": 57367,
+          "clickbenchMs": 28537,
+          "sizePercentOfOriginal": 94.5
+        }
+      ]
+    }
+  ],
+  "cpuPercent": {
+    "TPC-H": 49,
+    "TPC-DS": 10,
+    "ClickBench": 29
+  }
+}

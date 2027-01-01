@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Engine details | Modern Trino</title>
+  <meta name="description" content="The walkthrough says what happened to one query.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Modern Trino">
+  <meta property="og:title" content="Engine details | Modern Trino">
+  <meta property="og:description" content="The walkthrough says what happened to one query.">
+  <meta property="og:image" content="https://dain.github.io/modern-trino/assets/modern-trino-rabbit.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Trino rabbit centered between curved pink and navy stripes.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://dain.github.io/modern-trino/assets/modern-trino-rabbit.png">
+  <link rel="image_src" href="https://dain.github.io/modern-trino/assets/modern-trino-rabbit.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/trino-stripes-icon.png">
+  <link rel="icon" href="assets/trino.svg">
+  <link rel="preload" href="assets/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=2bce4878">
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('trino-v2-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') } catch {}</script>
+  <script defer src="app.js?v=9557cb56"></script>
+  <link rel="stylesheet" href="internals.css?v=71b62fc3">
+  <script defer src="internals.js?v=c3e89aee"></script>
+  <script defer src="analytics.js?v=9b31a752"></script>
+</head>
+<body data-page="internals">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap mast">
+    <a class="brand" href="index.html" aria-label="Modern Trino home"><img src="assets/trino.svg" width="31" height="46" alt="">Trino</a>
+    <nav aria-label="Primary" id="menu">
+      <a href="index.html">Overview</a>
+      <a href="benchmarks.html">Benchmarks</a>
+      <a href="architecture.html" aria-current="page">Architecture</a>
+      <a href="configuration.html">Configuration</a>
+      <a href="about.html">About</a>
+    </nav>
+    <div class="tools">
+      <a class="repo" href="https://github.com/trinodb/trino/issues/33101" aria-label="Tracking issue #33101 for Trino engine modernization on GitHub" title="Trino engine modernization #33101"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.4-1.34-1.77-1.34-1.77-1.09-.74.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.08 1.83 2.82 1.3 3.51.99.11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.4 11.4 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.3c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg>Tracking issue</a>
+      <button class="icon" id="theme" aria-label="Use dark theme"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path class="moon" d="M21 14A9.3 9.3 0 0 1 10 3a9.25 9.25 0 1 0 11 11Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g></svg></button>
+      <button id="toggle" class="icon" aria-label="Navigation" aria-expanded="false" aria-controls="menu"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap guide">
+<div class="byline">
+  <span>Experimental work by <a href="https://github.com/dain/trino" aria-label="Dain Sundstrom’s Trino repository on GitHub" title="Dain’s Trino repository on GitHub">Dain Sundstrom<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.4-1.34-1.77-1.34-1.77-1.09-.74.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.08 1.83 2.82 1.3 3.51.99.11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.4 11.4 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.3c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a></span>
+  <a href="https://www.linkedin.com/in/dainsundstrom/" aria-label="LinkedIn profile for Dain Sundstrom" title="Dain Sundstrom on LinkedIn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M1.77 0h20.46A1.77 1.77 0 0 1 24 1.77v20.46A1.77 1.77 0 0 1 22.23 24H1.77A1.77 1.77 0 0 1 0 22.23V1.77A1.77 1.77 0 0 1 1.77 0ZM5.34 3.29a2.06 2.06 0 1 0 0 4.12 2.06 2.06 0 0 0 0-4.12ZM3.56 8.98h3.56v11.46H3.56ZM9.35 8.98h3.41v1.57h.05c.47-.9 1.63-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35Z"/></svg></a>
+</div>
+<nav class="chapters-nav" aria-label="Architecture"><a href="architecture.html">Query walkthrough</a><a href="internals.html" aria-current="page">Engine details</a><a href="beyond.html">Beyond the benchmarks</a></nav>
+<div class="reading">
+<aside><details open><summary>On this page</summary><nav aria-label="On this page"><a href="#part-1" class="part">Part 1: Rows in memory</a><a href="#execution">Batches and drivers</a><a href="#aggregation">Flat group tables</a><a href="#radix">Radix aggregation</a><a href="#runs">Runs, strings and the first K groups</a><a href="#joins">Joins</a><a href="#sort">Sort, Top N and windows</a><a href="#expressions">Expressions and SIMD</a><a href="#part-2" class="part">Part 2: Bytes on disk and on the wire</a><a href="#disk-cache">A cache whose index is the file system</a><a href="#parquet">Parquet</a><a href="#exchange">Packed pages</a><a href="#filters">Runtime filters</a><a href="#bloom">Bloom filters for scans</a><a href="#filter-wait">When to wait</a><a href="#memory">Memory and spill</a><a href="#work-movement">Resource limits and work movement</a><a href="#part-3" class="part">Part 3: The planner and metadata</a><a href="#planner">Searching for a plan</a><a href="#rewrites">Rewrites that read less</a><a href="#reduction">Why q05 reads a small table again</a><a href="#metadata">Before the first row</a><a href="#part-4" class="part">Part 4: The platform</a><a href="#jit">Keeping a loop compiled</a><a href="#warmup">Getting to peak speed sooner</a><a href="#threads">Threads and the kernel</a><a href="#heap">Heap, page cache and huge pages</a></nav></details></aside>
+<article><h1>Engine details</h1>
+<p class="deck">The <a href="architecture.html">walkthrough</a> follows one query. Here’s how the engine runs it and how I want to <a href="#work-movement">manage a shared cluster</a>. I flag results from separate tests, including <a href="beyond.html#movement">task movement</a> and the <a href="#heap">heap comparison</a>.</p>
+<p>The line under each heading says where the code is. V2 and the new optimizer are off by default and were switched on for the benchmarks, so &quot;on by default&quot; below means on once they are. I’ve linked the <a href="about.html#earlier-work">earlier work in Trino</a> these changes build on.</p>
+<h2 id="part-1">Part 1: Rows in memory</h2>
+<h3 id="execution">Batches and drivers</h3>
+<p class="status"><a class="tracker" href="https://github.com/trinodb/trino/issues/33039">Tracking issue #33039</a> Status: merged in Trino, switched on for the benchmarks.</p>
+<p>A driver runs one pipeline on one thread. In Trino 484, the driver loops over pairs of operators. When the next operator needs input, the driver calls <code>getOutput()</code> on the current operator and passes the page to the next one with <code>addInput()</code>.</p>
+<p>In V2, the scan asks the reader for a page. When that call returns, the scan pushes a <code>Batch</code> downstream. Here’s a simplified call trace for a filter that keeps some of the rows.</p>
+<pre class="call-trace"><code>Driver.run()
+  OperatorChain.process()
+    TableScanBatchSource.produce()
+      reader.nextSourcePage()
+      output.emitFinal(batch)
+        FilterOperator.process()
+          output.emitFinal(filtered)
+            <b>TaskOutputSink.emit()</b></code></pre>
+<p><strong>The sink is the innermost call.</strong> It returns to the filter, which returns to the scan. Only then does the scan ask the reader for the next page.</p>
+<p><strong>The scan can reuse fixed-size buffers.</strong> Each operator borrows the batch for the duration of its call. Once the calls return, the scan can fill the same arrays again. An operator that needs to keep rows can call <code>retainFinal()</code> to make its own copy.</p>
+<p><strong>Columns load on demand.</strong> Say a filter keeps rows 4, 9 and 27, and the next operator wants a comment for each. A reader that supports row selection can load just those three comments. The next operator sees them as rows 0, 1 and 2.</p>
+<p><strong>Small batches cost less to pass along.</strong> Trino 484 can combine small pages to spread the cost of a trip through the driver over more rows. In V2 the filter can pass those three rows straight to the next operator. With less data to work on and less time between calls, the next operator has a better chance of finding the data in the CPU cache.</p>
+<p>Take a projection that computes a new column. Trino 484 can grow the batch when the result is under 4 MiB and shrink it above 16 MiB. V2 uses 1 MiB and 4 MiB for those thresholds.</p>
+<p>When a driver blocks or uses up its one-second turn, it gives its slot to the next one.</p>
+<h3 id="aggregation"><span id="swar" class="alias"></span>Flat group tables</h3>
+<p class="status"><a class="tracker" href="https://github.com/trinodb/trino/issues/33096">Tracking issue #33096</a> Status: merged in Trino (<a href="https://github.com/trinodb/trino/pull/32977">#32977</a>, <a href="https://github.com/trinodb/trino/pull/33093">#33093</a>, <a href="https://github.com/trinodb/trino/pull/33095">#33095</a>), on by default.</p>
+<p>Trino 484 already used <code>FlatHash</code> for <code>GROUP BY</code>. It tested eight control bytes at once to find the slots that might hold a key. I kept that test and changed which slots the table checks next and where it stores the group numbers.</p>
+<p><strong>The second probe used to repeat seven checks.</strong> Suppose slots 0 through 7 are full and none holds the key. Trino 484 would try slots 1 through 8 next. Modern goes straight to slots 8 through 15.</p>
+<p><strong>A match used to require a separate array lookup</strong> for the group number. The table now stores each bucket of eight slots in five 64-bit words. The first holds the eight control bytes. The next four hold the eight 32-bit group numbers.</p>
+<p>Here’s how the test works in both versions. An empty slot has a zero control byte. Otherwise the high bit is set and the other seven bits come from the hash. Look for <code>92</code> in this control word, low byte first.</p>
+<pre><code class="language-text">control   8a 92 93 a7 00 00 00 00
+xor 92    18 00 01 35 92 92 92 92
+</code></pre>
+<p>A match becomes zero. The next step marks the high bit of each zero byte.</p>
+<pre><code class="language-java">long x = control ^ 0x9292929292929292L;
+long mask = (x - 0x0101010101010101L) &amp; ~x &amp; 0x8080808080808080L;
+</code></pre>
+<p>Subtracting one from a zero byte borrows from the byte after it. The <code>01</code> there loses the borrow as well as its own one, so <code>93</code> is flagged too. Seven hash bits can collide anyway, so Trino always compares the keys. That rules out the false match.</p>
+<figure id="d9" class="diagram" aria-labelledby="title-9"><figcaption id="title-9">Search for control byte 92</figcaption><p>Hex, low byte first</p><div class="cells octets"><span>8a</span><span>92</span><span>93</span><span>a7</span><span>00</span><span>00</span><span>00</span><span>00</span></div><p><b>92</b> matches. The borrow also flags <strong>93</strong>, a false candidate.</p></figure>
+<p>The group number leads to a fixed-size record that holds the key. Long strings live in separate chunks. Trino 484 already computed hashes in batches, but it looked them up one at a time. Once the table grows past 1 MiB, Trino now looks up as many as 128 rows at a time so the cache misses can overlap.</p>
+<p>I also changed how Trino stores running totals. Trino 484 kept each field in a separate array. Now a group’s sum and count can sit side by side in one row.</p>
+<p>Trino 484 already had a specialized hash table for a single <code>BIGINT</code> key. I extended it to smaller integers, dates and short decimals. When the keys fit in a small range, Trino skips hashing altogether. Subtracting the base from the key gives the array index.</p>
+<h3 id="radix">Radix aggregation</h3>
+<p class="status">Status: in the benchmark build only. The planner chooses it.</p>
+<p>Once a flat table outgrows the cache, nearly every row pays for a trip to main memory. The <a href="architecture.html#grouping">walkthrough</a> has the three steps that avoid it. Here are the details.</p>
+<p><strong>When it can run.</strong> Every row of a group has to be in one task. On one worker it can replace the partial step, the exchange and the final step together. On a cluster it runs where rows are already divided by the grouping key and don't come straight from another worker. It handles <code>count</code>, <code>sum</code>, <code>avg</code>, <code>min</code> and <code>max</code>. It refuses <code>DISTINCT</code>, filters and ordering inside an aggregate, and any aggregation with an input limit.</p>
+<p><strong>A small table first.</strong> The local table has at most 32,768 slots and is full at 20,480 groups. For q18 that is 320 KiB of groups and 128 KiB of index, about 448 KiB together. If at least two rows arrived for every group, the table paid for itself, and the driver flushes it and starts again. If not, it scatters the next million rows directly and then has another try.</p>
+<p><strong>Many partitions, one log.</strong> Twelve bits of the hash pick one of 4,096 partitions. Appending to that many growing arrays would swap random reads for random writes. So each partition has one open line of 256 bytes, 1 MiB for all of them, and a full line is copied to the end of a log. At the end, the driver puts the lines in partition order by sorting references to them. The bytes stay where they are. The log grows in slabs, and the largest stops 240 bytes short of 32 MiB, so it fills one region of a large G1 heap and doesn't need a second.</p>
+<figure id="d5" class="diagram" aria-labelledby="title-5"><figcaption id="title-5">Scatter into one log</figcaption><div class="steps"><div><strong>Open lines</strong><div class="buffers"><div>A<div class="stack" aria-hidden="true"><i class="cool" style="width:36.00000%"></i></div></div><div>B<div class="stack" aria-hidden="true"><i class="hot" style="width:94.00000%"></i></div></div><div>C<div class="stack" aria-hidden="true"><i class="cool" style="width:60.00000%"></i></div></div></div>4,096 partitions, 256 bytes each, 1 MiB per driver.</div>
+<div><strong>One log</strong><div class="slab"><div class="cells "><span>B₁</span><span>C₁</span><span>A₁</span><span>B₂</span></div></div>B₂ fills and follows A₁. Each slab holds just under 32 MiB at most.</div>
+<div><strong>Sorted references</strong><div class="cells refs"><span>A₁</span><span>B₁</span><span>B₂</span><span>C₁</span></div><svg aria-hidden="true" class="" viewBox="0 0 200 55"><path class="link " d="M25 0L125 55"/><path class="link active" d="M75 0L25 55"/><path class="link active" d="M125 0L175 55"/><path class="link " d="M175 0L75 55"/></svg><div class="cells log"><span>B₁</span><span>C₁</span><span>A₁</span><span>B₂</span></div>Only references move. The lines stay in place.</div></div></figure>
+<p><strong>A row in one word.</strong> The hash can be undone. The mixer uses an xor with a shifted copy, a multiplication by an odd number and a rotation, and each of them has an inverse. So the engine can get the key back from the hash and never stores it. Take q18, which adds up <code>quantity</code> by <code>orderkey</code>.</p>
+<ul>
+<li>The mixer rotates the key's 21 high bits to the bottom of the hash. The order keys in this example are below 2⁴³, so those bits are zero and the packer leaves them out.</li>
+<li>The partition already identifies the top 12 bits. That leaves 31 bits of hash.</li>
+<li>The largest quantity is 50.00, held as 5,000. With a sign it needs 14 bits. Widths round up to a multiple of four, so it gets 16.</li>
+</ul>
+<p>From high to low, the word holds 31 bits of hash, 17 unused bits and 16 bits of quantity. At SF100, 600 million scattered rows take 4.5 GiB. Two full words per row would take 8.9. <em>Both are calculated.</em></p>
+<p>A <code>count(*)</code> is smaller still. Each input row counts as one, so the format records that one once and spends 0 bits per row on it. If a later value needs more bits, new lines get a wider format and old lines keep theirs. With several key columns, only the first hides in the hash. The others and their null flags are stored and compared.</p>
+<figure id="d6" class="diagram" aria-labelledby="title-6"><figcaption id="title-6">Pack a row into a word</figcaption><div class="presets" role="group" aria-label="Row format" hidden><button type="button" aria-pressed="true">q18</button><button type="button" aria-pressed="false">Large key</button><button type="button" aria-pressed="false">count(*)</button></div><div aria-live="polite"><div class="preset"><div class="ghost">From the partition, 12 bits. Known zeros, 21.</div><div class="bits ghosted" aria-hidden="true"><i class="partition"></i><i class="partition"></i><i class="partition"></i><i class="partition"></i><i class="partition"></i><i class="partition"></i><i class="partition"></i><i class="partition"></i><i class="partition"></i><i class="partition"></i><i class="partition"></i><i class="partition"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i></div><div class="spread"><strong>64 bits</strong><span>High bits on the left</span></div><div class="bits " aria-hidden="true"><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i></div><div class="legend"><span><i class="key hot"></i>31 hash</span><span><i class="key free"></i>17 unused</span><span><i class="key cool"></i>16 quantity</span></div><div class="cost"><strong>1 word per row</strong><span><b>4.5 GiB</b> for 600 million rows, calculated</span></div></div><div class="preset" hidden><div class="ghost">From the partition, 12 bits. Known zeros, 0.</div><div class="bits ghosted" aria-hidden="true"><i class="partition"></i><i class="partition"></i><i class="partition"></i><i class="partition"></i><i class="partition"></i><i class="partition"></i><i class="partition"></i><i class="partition"></i><i class="partition"></i><i class="partition"></i><i class="partition"></i><i class="partition"></i></div><div class="spread"><strong>64 bits</strong><span>High bits on the left</span></div><div class="bits " aria-hidden="true"><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i></div><div class="legend"><span><i class="key hot"></i>52 hash</span><span><i class="key cool"></i>16 quantity</span></div><p>At 2⁴³ or above, the hash and quantity need 68 bits. The last 4 extend past the 64-bit boundary.</p><strong>Second word, 4 bits over</strong><div class="bits " aria-hidden="true"><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i></div><div class="cost"><strong>2 words per row</strong><span><b>8.9 GiB</b> for 600 million rows, calculated</span></div></div><div class="preset" hidden><div class="ghost">From the partition, 12 bits. Known zeros, 21.</div><div class="bits ghosted" aria-hidden="true"><i class="partition"></i><i class="partition"></i><i class="partition"></i><i class="partition"></i><i class="partition"></i><i class="partition"></i><i class="partition"></i><i class="partition"></i><i class="partition"></i><i class="partition"></i><i class="partition"></i><i class="partition"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i><i class="zero"></i></div><div class="spread"><strong>64 bits</strong><span>High bits on the left</span></div><div class="bits " aria-hidden="true"><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i></div><div class="legend"><span><i class="key hot"></i>31 hash</span><span><i class="key free"></i>33 unused</span><span><i class="key cool"></i>0 value bits</span></div><p>For <code>count(*)</code>, each row counts as one, recorded once in the format.</p><div class="cost"><strong>1 word per row</strong><span><b>4.5 GiB</b> for 600 million rows, calculated</span></div></div></div><noscript><p>With a large key (2⁴³ or above), there are no known zeros. A 52-bit hash and 16-bit quantity need two words, 8.9 GiB for 600 million rows, calculated.</p><p>With q18’s keys and <code>count(*)</code>, the 31-bit hash leaves 33 unused bits. Each row counts as one, recorded once in the format. The value takes 0 bits per row.</p></noscript></figure>
+<p><strong>Finish a partition.</strong> The largest go first. Each gets a table whose index holds group numbers, with zero for an empty slot. Once the probe has found its slot, the rest has no branch.</p>
+<pre><code class="language-java">groups += group == 0 ? 1 : 0;
+group = group == 0 ? groups : group;
+index[slot] = group;
+table[group * 2] = hash;
+</code></pre>
+<p>The loop that looks for the slot still branches.</p>
+<p><em>Measured.</em> In a prototype on one machine at SF100, against the V2 build before it, q18 went from 5.11 to 1.81 seconds and TPC-DS q67 from 2.55 to 1.11.</p>
+<p><em>Limits.</em> The log can't spill. If spill is enabled and memory runs short, the drivers flush partial sums through the ordinary exchange, and a normal hash aggregation finishes the job.</p>
+<h3 id="runs"><span id="group-limit" class="alias"></span><span id="input-limit" class="alias"></span>Runs, strings and the first K groups</h3>
+<p class="status"><a class="tracker" href="https://github.com/trinodb/trino/issues/33096">Tracking issue #33096</a> Status: in the benchmark build only, on by default, except where noted.</p>
+<p><strong>Merge neighbors first.</strong> Tables are often written in order, so a key repeats in adjacent rows. Take a count over <code>A A A B B A A A</code>. The loader folds it into <code>(A,3) (B,2) (A,3)</code> before hashing anything. The two runs of A meet later, in the table. In <code>A B A B A B A B</code> every run has one row, and the check was wasted. If a batch averages fewer than two rows per run, the check rests for 15 batches.</p>
+<p>The radix table's own test still has to count rows. It paid off here, at 8 rows ÷ 2 groups = 4. Counting runs, it would look like a failure at 3 ÷ 2. On sorted ClickBench files, this cut Q16 by 21% and Q36 by 17%.</p>
+<p><strong>Keep each string once.</strong> Counting distinct users for each search phrase takes two aggregations, one on top of the other. The upper one used to copy, hash and store every phrase again. Now it holds references into the same set. ClickBench Q14 fell by 30%.</p>
+<p><strong>Stop at the first K groups.</strong> There are two mechanisms, and they need different things.</p>
+<ul>
+<li><em>A frozen table</em> (<a href="https://github.com/trinodb/trino/pull/33408">#33408</a>, merged in Trino). For <code>GROUP BY x LIMIT 10</code> with no order, any ten complete groups are a correct answer. Once the final table has ten, it stops adding groups and only counts further rows of the ones it has. The limit has to sit directly on the final step. A filter in between could reject one of the ten, and partial tables on different drivers could pick different tens. One 60-million-row query went from 4.61 to about 2.0 seconds. With a filter above the aggregation it took about 4.7 either way.</li>
+<li><em>An input limit.</em> If the result is ordered by a grouping key, a row past the tenth best key can't matter. It is dropped before it reaches a hash table, and ties stay. When there is no order, the planner may pick one. The limit also goes down to the scan, which skips the pages past it. This is what took ClickBench Q18 from 0.93 to 0.07 seconds.</li>
+</ul>
+<h3 id="joins"><span id="unchained" class="alias"></span><span id="direct" class="alias"></span>Joins</h3>
+<p class="status"><a class="tracker" href="https://github.com/trinodb/trino/issues/33039">Tracking issue #33039</a> Status: the unchained table is merged in Trino. The bitmap index and batch probing are in the benchmark build, partly in review as <a href="https://github.com/trinodb/trino/pull/33111">#33111</a>. All are on by default.</p>
+<p>A chained hash table follows one pointer for each candidate row. <code>UnchainedJoinTable</code> stores all rows of a slot next to each other, a design from <a href="https://db.in.tum.de/~birler/papers/hashtable.pdf">Umbra and CedarDB</a>. The build counts each slot's rows, then writes them into place.</p>
+<p>The directory has one 64-bit word per slot. The high half is where the slot's rows end. The previous word says where they start. The low half is a tiny Bloom filter of the keys in that slot. Hash bits pick one of 2,048 patterns with four bits set. If any of the four is missing, the key isn't there, and the probe never touches the rows. If all four are there, different keys could have supplied them, so the probe still compares.</p>
+<p><strong>A bitmap with rank.</strong> Integer keys often come from a compact range. In that case the join can skip the hash. Each 64-bit word covers 32 possible keys, with a bit for each one that exists and a count of the keys in all earlier words. Say keys 1, 4, 6 and 20 exist in one word. Key 5 is a definite miss. To find key 6, mask off everything from bit 6 up and count what is left. Two bits remain, so its rank is <code>base + 2</code>. One load says whether the key exists and where its row is.</p>
+<figure id="d10" class="diagram" aria-labelledby="title-10"><figcaption id="title-10">Two 64-bit join words</figcaption><div class="pair"><div><strong>Directory</strong><div class="halves"><span>High 32<br>End offset, 15</span><span>Low 32<br>Bloom filter</span></div><div class="bits low" aria-hidden="true"><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="hot"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="hot"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="hot"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="hot"></i><i class="free"></i><i class="free"></i></div><p>The previous end is 12. This slot owns rows 12, 13 and 14. Four bits are set in the filter.</p></div><div><strong>Bitmap index</strong><div class="halves"><span>High 32<br>Earlier keys, base</span><span>Low 32<br>Bits 1, 4, 6, 20</span></div><div class="bits low" aria-hidden="true"><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="hot"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="hot"></i><i class="free"></i><i class="hot"></i><i class="free"></i><i class="free"></i><i class="hot"></i><i class="free"></i></div><p>Probe 6 gives <code>base + 2</code>. Probe 5 misses.</p></div></div></figure>
+<p>Short loops look up the keys in a batch, list matching pairs and check any remaining condition. While one lookup waits for memory, the CPU starts the next. To keep the build rows in cache, <code>ColumnarGather</code> reads lengths and null flags for all the string columns together, 256 rows at a time, then copies the values.</p>
+<p>Enabling spill used to cost CPU even when nothing spilled. Now a V2 join can use <code>DirectJoinIndex</code> for dense integer keys and probe in batches until the first partition spills. Each step pins the build tables just long enough to finish that batch. If a partition moves to disk, the probe resumes at the first match it still owes.</p>
+<p><em>Measured.</em> At SF100 the join work together cut TPC-H time by 10.8%, leaving out q01, and TPC-DS by 5.4%.</p>
+<h3 id="sort"><span id="merge" class="alias"></span><span id="windows" class="alias"></span><span id="distinct-window" class="alias"></span>Sort, Top N and windows</h3>
+<p class="status"><a class="tracker" href="https://github.com/trinodb/trino/issues/33097">Tracking issue #33097</a> Status: sort, merge and the shared window functions are merged in Trino (<a href="https://github.com/trinodb/trino/pull/32953">#32953</a>, <a href="https://github.com/trinodb/trino/pull/33106">#33106</a>, <a href="https://github.com/trinodb/trino/pull/33015">#33015</a>, <a href="https://github.com/trinodb/trino/pull/33021">#33021</a>, <a href="https://github.com/trinodb/trino/pull/33037">#33037</a>), on by default. The live Top N bound inside Parquet is in the benchmark build only.</p>
+<p><strong>Sort small things.</strong> <a href="https://github.com/wendigo">Mateusz Gajewski</a> added 64-bit sort key prefixes to <code>PagesIndex</code> and Top N (<a href="https://github.com/trinodb/trino/pull/30210">#30210</a>). When two prefixes differ, Trino can tell which row comes first without looking at the rows.</p>
+<p><code>FlatSortBuffer</code> copies the rows into flat storage once. The sort then moves 16-byte entries, each with 96 bits of sort key and a 32-bit row number. Only ties on all 96 bits need another look. Above 4,096 entries it uses a radix sort, on just the bytes that vary.</p>
+<p>Mateusz also changed how Trino picks the next row when merging sorted runs. A tree of losers needs just one comparison per level (<a href="https://github.com/trinodb/trino/pull/32249">#32249</a>).</p>
+<p>I changed how the merge copies rows when the runs are heavily interleaved. It collects row positions first and then copies one column at a time.</p>
+<p><strong>A Top N that tells Parquet what to skip.</strong> Suppose a query asks for the ten earliest events. The tenth earliest so far is at noon. A page whose earliest event is 12:01 can go. Then another driver finds earlier events, and the tenth earliest moves to 11:40. The Parquet reader checks the bound before every batch, so even in a file it has already opened it can skip a page that starts at 11:50. It keeps a page that starts at exactly 11:40, because a second sort column could still break the tie. ClickBench Q24, Q25 and Q27 skip 60 to 67% of their rows or pages. Other Trino contributors have also <a href="about.html#top-n">tried sending the Top N cutoff back to the scan</a>.</p>
+<p><strong>Windows that reuse their overlap.</strong> A frame of 90 rows and the next one share 89.</p>
+<ul>
+<li>For a moving <code>max</code>, a queue keeps only values that can still win. A new 9 removes a trailing 7, because the 9 is larger and stays longer.</li>
+<li>For other aggregates that can be combined, a <a href="https://www.vldb.org/pvldb/vol8/p1058-leis.pdf">segment tree</a> keeps partial results over 16-row leaves. The frame from row 11 to 100 is five loose rows, three tree nodes and five more loose rows. At 10,000-row frames, a microbenchmark of this one step ran 217 to 362× faster, because the old cost grew with the frame.</li>
+<li>For a sliding <code>DISTINCT</code>, a count per value says when it enters and leaves the frame.</li>
+</ul>
+<figure id="d11" class="diagram" aria-labelledby="title-11"><figcaption id="title-11">One 90-row frame over 128 rows</figcaption><div class="spread">Row 0<span>127</span></div><div class="bits frame" aria-hidden="true"><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="cool"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i></div><div class="nodes"><span>16</span><span>32</span><span>32</span></div><p>Rows 11–100</p><div><i class="key cool"></i>Loose rows 11–15 and 96–100</div><div><i class="key hot"></i>Nodes 16–31, 32–63 and 64–95</div></figure>
+<h3 id="expressions"><span id="compiler" class="alias"></span><span id="expression-tests" class="alias"></span><span id="simd" class="alias"></span><span id="like-search" class="alias"></span>Expressions and SIMD</h3>
+<p class="status"><a class="tracker" href="https://github.com/trinodb/trino/issues/33098">Tracking issue #33098</a> Status: merged in Trino (<a href="https://github.com/trinodb/trino/pull/33001">#33001</a>, <a href="https://github.com/trinodb/trino/pull/32997">#32997</a>, <a href="https://github.com/trinodb/trino/pull/31316">#31316</a>, <a href="https://github.com/trinodb/trino/pull/33405">#33405</a>). Tiles and Regulator were switched on for the benchmarks.</p>
+<p>The <a href="beyond.html#batch-compiler">adaptive batch compiler</a> in my build can fuse a filter and its projections. It leaves simple filters with the columnar evaluator and can keep using tiles if they win the timing trial.</p>
+<p><strong>Tiles.</strong> Supported expressions run as small programs over tiles of 1,024 rows. <code>price * qty</code> and <code>price * qty - discount</code> share the multiplication.</p>
+<p>SQL makes that harder than it looks. For <code>CASE WHEN qty &gt; 0 THEN price / qty END</code>, dividing the whole tile could fail on a row that SQL never divides. So the program tracks which rows need each step, and ignores a failure in any other row. If a row that needed the division failed, the result is thrown away and the ordinary row-at-a-time code runs the same rows. It raises the error SQL requires, or returns the right answer if there wasn't one.</p>
+<figure id="d12" class="diagram" aria-labelledby="title-12"><figcaption id="title-12">Two projections, one multiply</figcaption>
+    <pre><code><b>SELECT</b> price * qty,
+       price * qty - discount</code></pre>
+    <pre><code>r0  = load(price)
+r1  = load(qty)
+<b>r2</b>  = multiply(r0, r1)   <span>// output 0</span>
+r3  = load(discount)
+r4  = subtract(<b>r2</b>, r3)   <span>// output 1</span></code></pre>
+    <p class="fine">Illustrative register assignment. The second projection can read the first result directly from its output array.</p>
+  </figure>
+<p><strong>Filters.</strong> Take <code>[17, 63, null, 52, 7, 44, 91, 21]</code> and ask for values below 50. Compare all eight at once, clear the bit for the null, and compress a vector of positions under what is left. The next operator gets <code>[0, 4, 5, 7]</code>. The loop always stores a full vector and moves its cursor by the number of matches, here four. The next store overwrites the leftovers. The cursor never overtakes the input, so a full store always fits.</p>
+<figure id="d13" class="diagram" aria-labelledby="title-13"><figcaption id="title-13">One eight-lane filter step</figcaption><label hidden>Keep values below <output id="limit" for="threshold">50</output><input id="threshold" type="range" min="0" max="100" value="50"></label><noscript>Keep values below 50.</noscript>
+<div class="lanes"><div><strong>Lane</strong><span class="">0</span><span class="">1</span><span class="">2</span><span class="">3</span><span class="">4</span><span class="">5</span><span class="">6</span><span class="">7</span></div><div><strong>Input</strong><span class="">17</span><span class="">63</span><span class="">null</span><span class="">52</span><span class="">7</span><span class="">44</span><span class="">91</span><span class="">21</span></div><div><strong>Match</strong><span class="hit">1</span><span class="">0</span><span class="">0</span><span class="">0</span><span class="hit">1</span><span class="hit">1</span><span class="">0</span><span class="hit">1</span></div><div><strong>Store</strong><span class="hit">0</span><span class="hit">4</span><span class="hit">5</span><span class="hit">7</span><span class="">0</span><span class="">0</span><span class="">0</span><span class="">0</span></div></div><div aria-live="polite">Positions <b id="positions">[0, 4, 5, 7]</b><p>Store eight lanes. Advance the cursor by <span id="advance">4</span>.</p></div></figure>
+<p><strong><code>LIKE '%google%'</code></strong> is one search over the bytes of the whole block, ignoring where strings begin and end. It looks for two uncommon bytes of the literal at the right distance, and checks only the places where both match. If one row ends in <code>goo</code> and the next begins with <code>gle</code>, the bytes match but the row offsets reject it. In a microbenchmark this literal ran 8.9× faster on Graviton and 13.6× on Intel. Short strings stayed within 2%.</p>
+<p>Other patterns go to <a href="https://github.com/airlift/regulator">Regulator</a>, a library that compiles <code>LIKE</code> and regex patterns to bytecode.</p>
+<h2 id="part-2">Part 2: Bytes on disk and on the wire</h2>
+<h3 id="disk-cache">A cache whose index is the file system</h3>
+<p class="status"><a class="tracker" href="https://github.com/trinodb/trino/issues/33100">Tracking issue #33100</a> Status: merged in Trino (<a href="https://github.com/trinodb/trino/pull/33399">#33399</a>), off until configured. Used for the NVMe cluster runs.</p>
+<p>Most disk caches keep an index in memory and rebuild it after a restart. <code>LocalBlobCache</code> has none. Each 1 MB page is a file, named by a hash of its cache key, in one of 4,096 directories. To look up a page, open the file. If it isn't there, that's a miss. A page is written to a temporary file and then linked into place, so a reader sees a whole page or no page.</p>
+<p>Eviction needs to know which pages are popular, and an exact count per page would be another index. So <code>AccessSketch</code> approximates. Three hashes pick three 4-bit counters for each page. The lowest of the three is the page's count, because a collision can only make a page look more popular than it is. After two accesses per page of capacity, every count is halved, so old favorites fade. The sketch takes at most 32 MB and survives a restart.</p>
+<figure id="d14" class="diagram" aria-labelledby="title-14"><figcaption id="title-14">Three counters, one estimate</figcaption><div class="counters"><strong>One page</strong><svg aria-hidden="true" class="" viewBox="0 0 300 44"><defs><marker id="arr14" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path fill="var(--quiet)" d="M0 0L6 3L0 6Z"/></marker></defs><path class="connector" marker-end="url(#arr14)" d="M145 1L50 40"/><path class="connector" marker-end="url(#arr14)" d="M150 1V41"/><path class="connector" marker-end="url(#arr14)" d="M155 1L250 40"/></svg><div class="cells "><span>5</span><span>3</span><span>7</span></div><div class="counter-labels"><span>Also counting other pages</span><b>Estimate, 3</b><span>Also counting other pages</span></div></div></figure>
+<p>Eviction starts at 95% of the configured size and stops at 90%. The least used pages go first, then the oldest. If the disk falls behind, the cache refuses new pages. A query never waits for a write.</p>
+<p><em>Measured.</em> After a cold restart with five million pages on disk, it accepted writes in 1.3 seconds with 30 MB of heap. Alluxio, which Trino 484 uses, took 566 seconds. With a full cache, hit rates were about the same.</p>
+<h3 id="parquet">Parquet</h3>
+<p class="status"><a class="tracker" href="https://github.com/trinodb/trino/issues/33100">Tracking issue #33100</a> Status: in the benchmark build only, on by default, except where noted.</p>
+<p><strong>Skip what is ruled out.</strong> The reader loads the filter columns first. Say a filter leaves rows 6 and 407, and the next column has five pages of 100 rows. The reader needs only the first and last pages. Skipping the middle three saves decoding them (<a href="https://github.com/trinodb/trino/pull/33397">#33397</a>, merged in Trino). Skipping their bytes too takes a second request, so the reader does that only for a large gap, 4 MB by default or 1 MB with prefetch. On S3 this cut ClickBench Q37 to Q43 to 0.86 of their time.</p>
+<p><strong>Nulls without values.</strong> Parquet stores which rows are null separately from the values. When at most 20% of a column is null, <code>x IS NULL</code> is answered from that alone, and the reader never decodes a value. When at most 5% of rows are selected, plain fixed-width values are read in place, one by one. Together these took TPC-DS q76 at SF1000 from 948 to 741 ms.</p>
+<p><strong>Divide by rows.</strong> A scan with few files shares its row groups between drivers. The smallest share used to be 4 MB. One TPC-DS table packs 1.9 million rows into a 6 MB row group, and one core ended up running every join above it. For read-only Iceberg scans, 131,072 rows are now enough to split, with a floor of 512 KB. TPC-DS q35 fell from 953 to 339 ms.</p>
+<p><strong>Decode in fewer steps.</strong> <em>Merged in Trino.</em> A dictionary page stores no ID for a null, so <code>[red, null, blue]</code> has two IDs and three rows. The decoder now places IDs and nulls in one pass (<a href="https://github.com/trinodb/trino/pull/33120">#33120</a>), which cut TPC-DS CPU by 3.6%. IDs are also bit-packed. At 13 bits each, the fifth starts at bit 52, four bits into byte 6, and eight take exactly 13 bytes. So a 128-bit vector needs only two shuffle patterns, one for each half of the eight (<a href="https://github.com/trinodb/trino/pull/32926">#32926</a>). Zstandard 1.6 cut decompression time by 23% on Graviton and 4% on Intel (<a href="https://github.com/trinodb/trino/pull/33125">#33125</a>).</p>
+<p><strong>Prefetch.</strong> <em>Merged in Trino (<a href="https://github.com/trinodb/trino/pull/33404">#33404</a>), switched on for the cluster runs.</em> The next ranges are read on virtual threads while the current page decodes. Projected columns wait for the filter. In a test of 141 queries it cut cold S3 time by 5.2% and did nothing for warm NVMe.</p>
+<h3 id="exchange">Packed pages</h3>
+<p class="status"><a class="tracker" href="https://github.com/trinodb/trino/issues/33099">Tracking issue #33099</a> Status: packing is merged in Trino (<a href="https://github.com/trinodb/trino/pull/32976">#32976</a>) and was switched on for the benchmarks. The same-worker handoff is in the benchmark build only, on by default.</p>
+<p><strong>Same worker, no serialization.</strong> <a href="https://github.com/wendigo">Mateusz Gajewski</a> removed the HTTP round trip between tasks on the same worker (<a href="https://github.com/trinodb/trino/pull/30183">#30183</a>). The producer still serialized each page and the consumer decoded it. In the benchmark build, the producer can hand over the page object itself.</p>
+<p><strong>Pack what does cross.</strong> Pages for other workers are packed in blocks of 1,024 values. Take 1,024 <code>BIGINT</code>s from 1,000 to 1,127. Store the minimum once. Every difference fits in 7 bits. That is 896 bytes, plus 8 for the minimum and 1 for the width, so 905 in place of 8,192.</p>
+<p>An outlier like 2⁵⁰ exceeds the 48-bit packing limit, so its block goes out raw. In the first block it spoils the whole run, because that block decides whether packing is worth it.</p>
+<p>Values are dealt out over 16 lanes, following <a href="https://www.vldb.org/pvldb/vol16/p2132-afroozeh.pdf">FastLanes</a>. All lanes need the same shift at the same moment, which lets the JIT turn the loop into vector instructions. Strings pack lengths and not offsets, because offsets keep growing.</p>
+<p><em>Measured.</em> In a test at SF1000 on four workers, packing cut serialized bytes by 45% on TPC-H and 41% on TPC-DS. Time fell by 8 to 12% and 3 to 4%. Those byte counts include transfers within a worker. <a href="beyond.html#compression">Compression</a> was off in every benchmark.</p>
+<h3 id="filters">Runtime filters</h3>
+<p>A join's build side knows which keys can match. The sooner the other side's scan finds out, the less it has to do.</p>
+<h4 id="bloom"><span id="scan-bloom" class="alias"></span>Bloom filters for scans</h4>
+<p class="status">Status: in the benchmark build only, on by default.</p>
+<p>A short list of keys makes the best filter, and <a href="architecture.html#filter">q18 gets one</a>. A long list used to become a range, and a range over random keys removes nothing. Now it can become a Bloom filter made of 32-byte blocks. A key picks one block and sets one bit in each of its eight 32-bit words, so a test touches one cache line. The builder aims for 10 bits per key, and gives up below 4.</p>
+<div class="table-wrap wide" tabindex="0" role="region" aria-label="Data table"><table>
+<thead>
+<tr>
+<th scope="col"></th>
+<th scope="col">Built by</th>
+<th scope="col">Largest size</th>
+<th scope="col">Reaches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Task-local</td>
+<td>One join task, from its own build</td>
+<td>2 MB per key column</td>
+<td>Scans in the same task, including broadcast joins</td>
+</tr>
+<tr>
+<td>Combined</td>
+<td>The coordinator, from every task of a partitioned join</td>
+<td>8 MB per key column</td>
+<td>Scans in other stages, on other workers</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tasks choose their own filter sizes, and the coordinator still has to combine them. The number of blocks is always a power of two, and a key finds its block by masking its hash. So a small filter can be repeated until it is as wide as a big one. If task A has four blocks and task B only two, B becomes B B, and the union is an <code>OR</code>.</p>
+<figure id="d15" class="diagram" aria-labelledby="title-15"><figcaption id="title-15">Joining filters of different sizes</figcaption><div class="union">Task A<div class="cells "><span>A₀</span><span>A₁</span><span>A₂</span><span>A₃</span></div></div><div class="union">Task B<div class="cells "><span>B₀</span><span>B₁</span><span>B₀</span><span>B₁</span></div></div><div class="union">OR<div class="cells "><span>A₀ ∨ B₀</span><span>A₁ ∨ B₁</span><span>A₂ ∨ B₀</span><span>A₃ ∨ B₁</span></div></div><p>Repeat B’s two blocks to match A’s four.</p><strong>One 32-byte block</strong><div class="words"><div class="bits " aria-hidden="true"><i class="free"></i><i class="free"></i><i class="hot"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i></div><div class="bits " aria-hidden="true"><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="hot"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i></div><div class="bits " aria-hidden="true"><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="hot"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i></div><div class="bits " aria-hidden="true"><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="hot"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i></div><div class="bits " aria-hidden="true"><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="hot"></i><i class="free"></i><i class="free"></i></div><div class="bits " aria-hidden="true"><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="hot"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i></div><div class="bits " aria-hidden="true"><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="hot"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i></div><div class="bits " aria-hidden="true"><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="hot"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i><i class="free"></i></div></div><p>Eight 32-bit words with one bit set in each.</p></figure>
+<p>If one task hasn't reported, its keys look absent and rows would be lost. So nothing is published until every task has. Scans never wait for the combined filter.</p>
+<p><em>Measured.</em> On three workers at SF100, the combined filter cut the rows TPC-H shuffled by 38.8% and its time by 6.2%.</p>
+<h4 id="filter-wait">When to wait</h4>
+<p class="status"><a class="tracker" href="https://github.com/trinodb/trino/issues/33099">Tracking issue #33099</a> Status: the adaptive policy is merged in Trino (<a href="https://github.com/trinodb/trino/pull/32994">#32994</a>, <a href="https://github.com/trinodb/trino/pull/32995">#32995</a>), switched on for the benchmarks. Skipping hopeless waits is in the benchmark build only.</p>
+<p>Other dynamic filters can be worth a wait. A scan that feeds straight into a join can't produce anything until the build finishes, so waiting is nearly free. A scan that feeds a sort has real work to do in the meantime. The adaptive policy tells the two apart.</p>
+<p>In TPC-DS q58 each branch waited for a filter from the branch before it, and those filters kept every row. The branches ran one after another on an idle machine. Now a small scan doesn't wait for a filter that statistics say will save less than the build costs. q58 went from 329 to 131 ms.</p>
+<p>On a chain of joins, waiting can pay off more than once. A filter from the first join can shrink the next build, which makes its filter cheaper to produce. The benchmark build follows these dependencies and can deliver up to 64 MB of dynamic filters.</p>
+<h4 id="storage-slots">Keep a slot busy during a read</h4>
+<p>A worker admits a limited number of splits at a time. When every admitted split is waiting on storage, a core can sit idle even though another split is ready. In my build a blocked split can lend its slot so the worker can run another split while the read completes. The <a href="https://github.com/trinodb/trino/pull/33516">upstream change</a> is in draft.</p>
+<h3 id="memory"><span id="reclaim" class="alias"></span>Memory and spill</h3>
+<p class="status"><a class="tracker" href="https://github.com/trinodb/trino/issues/33039">Tracking issue #33039</a> Status: V2 memory control is merged in Trino (<a href="https://github.com/trinodb/trino/pull/33025">#33025</a>). The smaller doubling and the new spill format are in the benchmark build only. Spill was switched on only at SF10000.</p>
+<p><strong>One budget, many drivers.</strong> A query has one memory budget on each worker. If 32 drivers updated one shared counter for every allocation, they would fight over a cache line. So each driver holds a lease and counts inside it with ordinary fields. To get memory back, the worker raises a number, and drivers return what they aren't using at their next checkpoint.</p>
+<p>With spill on, the worker can also cut a query's budget while it runs. It steps in at 85% of the memory pool and aims for 65%. That is what happened to <a href="architecture.html#ten-terabytes">q18 at 10 TB</a>. At smaller scales spill was off and budgets stayed fixed. One SF100 run had only a 16 GB heap. All 168 queries finished, in 58.99 seconds, and resident memory peaked at 18.62 GiB, everything outside the Java heap included.</p>
+<p><strong>Doubling in less memory.</strong> An integer group table with capacity C has 12 bytes per slot, 8 for the key and 4 for the group number. It also keeps a list of the keys in group order. It doubles at 75% full, so that list takes another 6C.</p>
+<div class="table-wrap wide" tabindex="0" role="region" aria-label="Data table"><table>
+<thead>
+<tr>
+<th scope="col">Bytes held</th>
+<th scope="col" style="text-align:right">Old slots</th>
+<th scope="col" style="text-align:right">Old keys</th>
+<th scope="col" style="text-align:right">New slots</th>
+<th scope="col" style="text-align:right">New keys</th>
+<th scope="col" style="text-align:right">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Before</td>
+<td style="text-align:right">12C</td>
+<td style="text-align:right">6C</td>
+<td style="text-align:right"></td>
+<td style="text-align:right"></td>
+<td style="text-align:right">18C</td>
+</tr>
+<tr>
+<td>All at once: allocate everything, then copy</td>
+<td style="text-align:right">12C</td>
+<td style="text-align:right">6C</td>
+<td style="text-align:right">24C</td>
+<td style="text-align:right">12C</td>
+<td style="text-align:right"><strong>54C</strong></td>
+</tr>
+<tr>
+<td>Slots first: build the new slots</td>
+<td style="text-align:right">12C</td>
+<td style="text-align:right">6C</td>
+<td style="text-align:right">24C</td>
+<td style="text-align:right"></td>
+<td style="text-align:right"><strong>42C</strong></td>
+</tr>
+<tr>
+<td>Slots first: drop the old slots, then copy the keys</td>
+<td style="text-align:right"></td>
+<td style="text-align:right">6C</td>
+<td style="text-align:right">24C</td>
+<td style="text-align:right">12C</td>
+<td style="text-align:right"><strong>42C</strong></td>
+</tr>
+<tr>
+<td>After</td>
+<td style="text-align:right"></td>
+<td style="text-align:right"></td>
+<td style="text-align:right">24C</td>
+<td style="text-align:right">12C</td>
+<td style="text-align:right">36C</td>
+</tr>
+</tbody>
+</table></div>
+<figure id="d7" class="diagram" aria-labelledby="title-7"><figcaption id="title-7">Two ways to double a table</figcaption><div class="legend"><span><i class="key s0"></i>Old slots</span><span><i class="key s1"></i>Old keys</span><span><i class="key s2"></i>New slots</span><span><i class="key s3"></i>New keys</span></div><strong>All at once</strong><div class="grow"><span>Before</span><div class="stack" aria-hidden="true"><i class="s0" style="width:22.22222%"></i><i class="s1" style="width:11.11111%"></i></div><b>18C</b></div><div class="grow"><span>Allocate</span><div class="stack" aria-hidden="true"><i class="s0" style="width:22.22222%"></i><i class="s1" style="width:11.11111%"></i><i class="s2" style="width:44.44444%"></i><i class="s3" style="width:22.22222%"></i></div><b>54C</b></div><div class="grow"><span>After</span><div class="stack" aria-hidden="true"><i class="s2" style="width:44.44444%"></i><i class="s3" style="width:22.22222%"></i></div><b>36C</b></div><strong>Slots first</strong><div class="grow"><span>Before</span><div class="stack" aria-hidden="true"><i class="s0" style="width:22.22222%"></i><i class="s1" style="width:11.11111%"></i></div><b>18C</b></div><div class="grow"><span>New slots</span><div class="stack" aria-hidden="true"><i class="s0" style="width:22.22222%"></i><i class="s1" style="width:11.11111%"></i><i class="s2" style="width:44.44444%"></i></div><b>42C</b></div><div class="grow"><span>Copy keys</span><div class="stack" aria-hidden="true"><i class="s1" style="width:11.11111%"></i><i class="s2" style="width:44.44444%"></i><i class="s3" style="width:22.22222%"></i></div><b>42C</b></div><div class="grow"><span>After</span><div class="stack" aria-hidden="true"><i class="s2" style="width:44.44444%"></i><i class="s3" style="width:22.22222%"></i></div><b>36C</b></div><p>Bytes held, calculated from the table layout. C is the number of slots.</p></figure>
+<p>At 10 TB this mattered 32 times over. The hash keeps every driver's table about equally full, near 58.6 million groups, so they all double at about the same time. The extra memory for one doubling falls from 2.25 to 1.5 GiB per driver, or from 72 to 48 GiB on a worker, and the worker's peak from 142 to 118 GiB. <em>All of these are calculated.</em> The published run can't confirm them, because it also cut budgets when memory ran high. In that run I observed about 60 bytes per group for the whole aggregation.</p>
+<p><strong>Spill in bounded runs.</strong> Spilling needs memory too. Writing out a table used to take 5 bytes of bookkeeping per group, and drivers with large tables had to take turns. Now a table is written in runs of at most 16.8 million groups, with 1 byte per group, and several drivers write at once.</p>
+<p>I also stopped writing hashes, which can be recomputed from the keys. For q18's types they were over a quarter of the bytes.</p>
+<h3 id="work-movement">Resource limits and work movement</h3>
+<p class="status"><a class="tracker" href="https://github.com/trinodb/trino/issues/33039">Tracking issue #33039</a> Status: V2 memory budgets have merged (<a href="https://github.com/trinodb/trino/pull/33025">#33025</a>). Task movement is on a separate branch. The main benchmarks ran with adaptive query optimization off and no task movement.</p>
+<p>A dashboard query arrives while a large join is running. I want to give the dashboard CPU and memory without throwing away the work the join has already done. That requirement shaped how I designed V2.</p>
+<p><strong>Share a worker.</strong> I want hard limits on how much memory and CPU a query can use on each worker. The worker can <a href="#memory">shrink the join query’s memory budget</a> while the dashboard query runs and grow it again afterward. With spill enabled, the join can write part of its hash table to disk and keep going. If it can’t free enough memory, the query can still fail.</p>
+<p>The scheduler limits how many <a href="#execution">drivers</a> run at once on a worker. Trino can also stop a query when it exceeds its CPU time limit. My goal is to cap the query’s share of the worker’s CPU while the query keeps running.</p>
+<p><strong>Let a worker leave.</strong> Spilling to local disk won’t save the join if a Spot instance goes away. In the <a href="beyond.html#movement">handoff prototype</a>, the worker asks its drivers to pause at a safe point as soon as it gets an interruption notice. The worker saves the hash table to shared storage and tells the coordinator where to resume each input and which output pages each reader still needs. Another worker restores the task and continues the join. A sudden failure gives the worker no chance to save that state.</p>
+<p><strong>Rebalance a running query.</strong> The same handoff can move a task off an overloaded worker or put a new worker to use. Moving a large hash table takes time. I want the scheduler to weigh that cost against the work left to do. In the <a href="beyond.html#rebalancing">scale-out tests</a>, the test harness requested the moves.</p>
+<p><strong>Change the plan.</strong> Suppose the build side of a join turns out to be much larger than the optimizer expected. With <a href="beyond.html#adaptive">adaptive query optimization</a>, Cascades can use the actual row count to replan the stages that haven’t started yet. In a separate test with bad statistics, TPC-H q05 and TPC-DS q82 ran out of memory without replanning and finished with it. TPC-DS q64 ran out of memory either way.</p>
+<p><strong>Run with less spare capacity.</strong> I don’t want to size every worker for the worst case. When a join is bigger than expected, I want the optimizer to reconsider the work that’s left and the scheduler to move running tasks to workers with room. I’ve tested those two ideas separately. How much less capacity a cluster needs with both is still an open question.</p>
+<h2 id="part-3">Part 3: The planner and metadata</h2>
+<h3 id="planner"><span id="optimizer" class="alias"></span><span id="dphyp" class="alias"></span><span id="conflicts" class="alias"></span><span id="eager" class="alias"></span><span id="enumeration" class="alias"></span><span id="costing" class="alias"></span>Searching for a plan</h3>
+<p class="status">Status: in the benchmark build only, switched on for the benchmarks.</p>
+<p>The cheapest join isn't always part of the cheapest plan. Join orders to customers, then group by customer. A more expensive join that partitions by customer can win, because the grouping then needs no exchange.</p>
+<p>A <a href="https://openalex.org/works/W135863099">Cascades</a> optimizer is built for this. A memo holds groups of equivalent expressions. The search starts at the top and asks each group for its cheapest plan with a given distribution and order. It remembers each answer.</p>
+<p><strong>Which joins?</strong> <a href="https://doi.org/10.1145/1376616.1376672">DPhyp</a> lists every pair of connected table sets that can be joined. In a chain A–B–C, nothing connects A to C directly. The shape matters more than the number of tables.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table"><table>
+<thead>
+<tr>
+<th scope="col">Ten tables joined as</th>
+<th scope="col" style="text-align:right">Pairs to consider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A chain</td>
+<td style="text-align:right">165</td>
+</tr>
+<tr>
+<td>A star</td>
+<td style="text-align:right">2,304</td>
+</tr>
+<tr>
+<td>Every table to every other</td>
+<td style="text-align:right">28,501</td>
+</tr>
+</tbody>
+</table></div>
+<p>Past 10,000 pairs, the optimizer switches to a greedy search, always taking the join that leaves the fewest rows. Outer and semi joins need <a href="https://doi.org/10.1145/2463676.2465314">another check</a>, because moving a condition past one can drop a row that should have come out with nulls. Before the detailed search, two quick passes drop the joins that only appear in clearly expensive orders.</p>
+<p><strong>A join can have a negative cost.</strong> A selective join sends a filter to the scan on its other side and saves work there. Suppose the optimizer has 100 units left to beat the best plan so far. One input costs at least 30, and the join saves 10 more than it costs. The other input can spend 100 − 30 − (−10) = 80. Stopping it at 70 could throw away the winner.</p>
+<p><em>Measured.</em> At SF100, planning after analysis averaged about 13 ms for a TPC-H query and 15 ms for TPC-DS.</p>
+<h3 id="rewrites"><span id="semijoins" class="alias"></span><span id="reuse" class="alias"></span><span id="extensions" class="alias"></span><span id="unnesting" class="alias"></span>Rewrites that read less</h3>
+<p><strong>Reuse a sum.</strong> TPC-H <a href="architecture.html#two-scans">q18</a> asks which orders exceed 300 units, then asks for the quantity of each qualifying order. The subquery already computed that sum. Cascades can keep it and remove a second scan of <code>lineitem</code> when both sides read the same rows, the join covers all the grouping keys and no other detail is needed.</p>
+<p><strong>Filter before joining.</strong> If a condition is <code>(a = 1 AND b = 2) OR (a = 3 AND b = 4)</code> and the columns come from different tables, the scans can keep just <code>a IN (1, 3)</code> and <code>b IN (2, 4)</code>. The join still checks the original condition. Otherwise the pair (1, 4) could slip through.</p>
+<p>Cascades can also infer bounds from inequalities, push aggregation below the optional side of an outer join and combine related <code>EXISTS</code> tests. I dropped two other rewrites after TPC-DS q38 and q95 got slower at scale.</p>
+<p class="status">Status: in the benchmark build only, switched on for the benchmarks.</p>
+<div class="table-wrap wide" tabindex="0" role="region" aria-label="Data table"><table>
+<thead>
+<tr>
+<th scope="col">Query pattern</th>
+<th scope="col">Before</th>
+<th scope="col">Now</th>
+<th scope="col">Single-query test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Several totals over one table</td>
+<td>One scan for each total</td>
+<td>One scan, with a filter on each total</td>
+<td>TPC-DS q88 at SF100, 1,832 → 300 ms, 19 stages → 5</td>
+</tr>
+<tr>
+<td>One small table that could filter several large ones</td>
+<td>It filters one of them</td>
+<td>It is read again and filters each before any join</td>
+<td>TPC-H q05 at SF100, 1,476 → 1,200 ms</td>
+</tr>
+<tr>
+<td>One result with several readers</td>
+<td>Every reader gathers the rows and computes it</td>
+<td>One task computes it and sends one row</td>
+<td>TPC-DS q14a at SF1000, one worker, 24.3 GB → 15.1 MB exchanged, 12.4 → 9.0 s</td>
+</tr>
+<tr>
+<td>Copies of a <code>WITH</code> query that differ in a filter</td>
+<td>Computed once for each</td>
+<td>Computed once with the filters joined by <code>OR</code>. Each reader applies its own</td>
+<td>TPC-DS q04 at SF1000, <em>estimated</em> rows scanned 10.2 → 5.05 billion</td>
+</tr>
+<tr>
+<td>Each row compared with an average for its group</td>
+<td>Two scans and a join</td>
+<td>One scan and a window</td>
+<td>TPC-H q17 at SF10000, 62.4 → 15.0 s, between whole builds</td>
+</tr>
+<tr>
+<td>Distinct and plain aggregates together</td>
+<td>Every raw row crosses an exchange</td>
+<td>Group by key and distinct value first, then by key</td>
+<td>ClickBench Q10, 515 → 240 ms</td>
+</tr>
+<tr>
+<td><code>EXISTS … OR EXISTS …</code></td>
+<td>A union of both lists, made distinct</td>
+<td>Two joins that each set a flag</td>
+<td>Used in TPC-DS q10 and q35, not timed alone</td>
+</tr>
+</tbody>
+</table></div>
+<p>Reading a small table again is safe only if the connector promises both reads see the same rows. The distinct rewrite leaves decimal sums alone. The window rewrite can lose, and it does on <a href="architecture.html#losses">q81</a>.</p>
+<p><strong>Subqueries.</strong> Correlated subqueries follow <a href="https://dl.gi.de/items/137d6917-d8fe-43aa-940b-e27da7c01625">Neumann and Kemper</a>. The planner pushes the join with the outer query down through the subquery until nothing depends on it. The hard part is what isn't there. A customer with no orders has no row to group, but their <code>count(*)</code> still has to be zero. <code>EXISTS</code> and <code>NOT EXISTS</code> become plain semi and anti joins, and the search picks which side to build. That cut TPC-H q04's CPU by 65%.</p>
+<h3 id="reduction">Why q05 reads a small table again</h3>
+<p class="status">Status: in the benchmark build only, switched on for the benchmarks. The counts are from SF1000 on four workers.</p>
+<p>TPC-H q05 wants the customer and the supplier in the same Asian nation. Filter only the suppliers, and the join with <code>orders</code> still sees customers from everywhere. So the plan reads <code>nation</code> three times. Two of the reads give the five Asian nations to a semi join each, before any large join. Ten million suppliers become two million, and 150 million customers become 30 million. The third read puts the nation's name in the result.</p>
+<p>The suppliers then go to every worker to join <code>lineitem</code>. Their keys span the whole range, so a minimum and maximum would remove nothing. Even so, only 1.33 billion of 6 billion line items leave the scan, and the join keeps 1.20 billion.</p>
+<p>I infer that a task-local <a href="#bloom">Bloom filter</a> did that. The query report has no counter for it, but the scan let through 2.720% of the rows it should have dropped, and a 2 MB filter with that many keys should let through 2.723%.</p>
+<h3 id="metadata"><span id="iceberg-reads" class="alias"></span>Before the first row</h3>
+<p class="status"><a class="tracker" href="https://github.com/trinodb/trino/issues/33101">Tracking issue #33101</a> Status: in the benchmark build only, on by default, except where noted.</p>
+<p>For a small dashboard query, planning can be most of the work, and the strangest cost I found in it was a sleep. Iceberg reads manifests in parallel through a queue, and whenever the queue is empty the reader sleeps for 10 ms. Any table with two manifests could hit it. With fewer than four data manifests, four delete manifests and 4,096 files, Trino now plans the scan on the calling thread. A two-manifest table went from 6.5 to 3.1 ms on average.</p>
+<p>Trino also used to look up a query's tables one at a time. A connector that supports it now gets all the lookups at once, on virtual threads (<a href="https://github.com/trinodb/trino/pull/33400">#33400</a>, merged in Trino). With cold metadata on S3, running <code>EXPLAIN</code> for 103 TPC-DS queries at SF1000 fell from 65.2 to 29.8 seconds, with identical plans.</p>
+<p>Some queries never need a data file. With no live deletes, <code>count(*)</code> adds up row counts in the manifest list and opens no manifest. <code>min</code> and <code>max</code> can come from file metrics when those are exact (<a href="https://github.com/trinodb/trino/pull/33406">#33406</a>, merged in Trino).</p>
+<h2 id="part-4">Part 4: The platform</h2>
+<h3 id="jit">Keeping a loop compiled</h3>
+<p class="status">Status: the generated loops are merged in Trino. Both fixes are in the benchmark build only.</p>
+<p>TPC-H q01 adds up a whole table into four groups, and it ran at a different speed in every JVM. One process settled near 0.8 seconds, the next near 1.5, and each kept its speed until it exited. I found two separate problems.</p>
+<p>Trino generates one method that finds a group's row once, and hands each aggregate a small view of its state. HotSpot's C2 compiler inlines everything, sees that the views never leave the method and removes them.</p>
+<p><strong>The speed a process settles at.</strong> C2 doesn't compile a branch it has never seen taken. It leaves a trap there. But it counts traps across everything it inlined, and past 100 it compiles those branches after all. Shared JDK methods use up some of the hundred, and how many depends on what else the server has run. When the count ran out, the decimal overflow branch became real code. That branch passes the view to another method, so C2 can't remove the view, and the loop allocates one for every row. How slow a process was depended on how many of the eight views it was stuck with.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align:right">Views allocated per row</th>
+<th scope="col" style="text-align:right">q01 CPU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">21.6–25.3 s</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">30.1–31.5 s</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">41.3 s</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td style="text-align:right">49.9 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>The overflow path no longer takes the view, so it doesn't matter whether C2 compiles it.</p>
+<p><strong>One very slow early run.</strong> Nearly every page of q01 is plain, but a few are dictionary encoded. Each surprise throws the compiled loop back to the interpreter, and after the fourth, C2 compiled it again for both kinds, at 52 to 60 KB of machine code where 6.8 would do. That one run used 50 to 119 CPU seconds. Encoded pages now get a loop of their own. It takes both fixes.</p>
+<figure id="d8" class="diagram" aria-labelledby="title-8"><figcaption id="title-8">Twelve JVMs, one query</figcaption><strong>Without the fixes</strong><div class="strip" aria-hidden="true"><i class="host0" style="left:10.5000%;bottom:4px"></i><i class="host0" style="left:66.1111%;bottom:4px"></i><i class="host0" style="left:94.2222%;bottom:4px"></i><i class="host1" style="left:11.1111%;bottom:18px"></i><i class="host1" style="left:42.5556%;bottom:4px"></i><i class="host1" style="left:67.6667%;bottom:18px"></i></div><div class="axis"><span style="left:calc(0.0000% + 19.0000px)">700</span><span style="left:calc(33.3333% + 6.3333px)">1000</span><span style="left:calc(66.6667% + -6.3333px)">1300</span><span style="left:calc(100.0000% + -19.0000px)">1600</span></div><div class="dot-key"><i class="host0"></i>Host 1 1,295, 794.5, 1,548 ms</div><div class="dot-key"><i class="host1"></i>Host 2 1,309, 800, 1,083 ms</div><strong>With both fixes</strong><div class="strip" aria-hidden="true"><i class="host0" style="left:7.5000%;bottom:4px"></i><i class="host0" style="left:11.5000%;bottom:18px"></i><i class="host0" style="left:14.3333%;bottom:4px"></i><i class="host1" style="left:14.6667%;bottom:32px"></i><i class="host1" style="left:15.7778%;bottom:46px"></i><i class="host1" style="left:16.1667%;bottom:60px"></i></div><div class="axis"><span style="left:calc(0.0000% + 19.0000px)">700</span><span style="left:calc(33.3333% + 6.3333px)">1000</span><span style="left:calc(66.6667% + -6.3333px)">1300</span><span style="left:calc(100.0000% + -19.0000px)">1600</span></div><div class="dot-key"><i class="host0"></i>Host 1 767.5, 829, 803.5 ms</div><div class="dot-key"><i class="host1"></i>Host 2 842, 845.5, 832 ms</div><p>Each dot is one JVM, the mean of rounds three and four of the SF100 suite for q01. The linear axis starts at 700 ms because it compares positions, not lengths.</p></figure>
+<p>Six processes without the fixes settled anywhere from 795 to 1,548 ms, and six with them from 768 to 846. In the later published run every timed q01 took 796 to 807 ms. To measure the engine and not one JVM, restart it.</p>
+<h4 id="warmup">Getting to peak speed sooner</h4>
+<p><strong>Across queries.</strong> Say one query filters on <code>x &lt; 5</code> and the next changes just the cutoff to <code>x &lt; 7</code>. The <a href="beyond.html#batch-compiler">batch expression compiler</a> lifts the literals out of the generated code and caches one loop for both filters. Each query supplies its own cutoff, but both run the same method on a worker. HotSpot counts iterations from both queries, so it can optimize a common loop sooner. I enabled this compiler in the December 31 runs. A driver times the new loop against the existing evaluator before the others switch.</p>
+<p><strong>On a new worker.</strong> When a worker joins the cluster, I'd like it to run a query as fast the first time as it does the hundredth. With <a href="https://openjdk.org/projects/leyden/">OpenJDK's Project Leyden</a>, a new JVM can load classes and method profiles saved during a training run. That gives HotSpot a head start on deciding what to compile.</p>
+<p>In a separate JDK 25 test on one Graviton5 machine, the ahead-of-time cache cut startup from 4.86 to 3.35 seconds. The first pass through all 22 TPC-H queries at SF10 went from 15.37 to 14.86 seconds. By the fifth pass, both took about 10.3 seconds. Those are medians of three runs each. The gap between the first and fifth passes is what I want to close.</p>
+<h3 id="threads">Threads and the kernel</h3>
+<p class="status"><a class="tracker" href="https://github.com/trinodb/trino/issues/33101">Modernization overview #33101</a> Status: the kernel fix is merged in Trino (<a href="https://github.com/trinodb/trino/pull/33137">#33137</a>), on by default. Separate carriers are in the benchmark build only, on by default where the JVM allows it.</p>
+<p><strong>A kernel table with too few slots.</strong> A parked Java thread sits in a kernel hash table until something wakes it. Linux 6.17 started giving each process its own table, with at most 4 slots per CPU. The table shared by the whole host has 256 per CPU. A Trino server parks thousands of threads, so every wake-up searches a long list. At startup Trino now moves itself back to the host's table. At 64 clients on Graviton, stock Trino went from 9.0 to 13.7 queries per second, and p95 latency fell from 32.6 to 14.9 seconds. It does nothing for a single client.</p>
+<p><strong>Virtual threads with their own carriers.</strong> A blocked driver shouldn't hold an operating system thread, so drivers run on virtual threads. By default all of those share one pool of real threads, called carriers. A driver can compute for a whole second without giving its carrier back, while HTTP requests wait behind it. So drivers get their own pool. Suite times fell by 2 to 5%. At 64 clients on Intel, p99 latency for HTTP requests went from 34.0 ms to 28.6 with the kernel fix, and to 3.4 with separate carriers as well.</p>
+<h3 id="heap">Heap, page cache and huge pages</h3>
+<p class="status">Status: settings, not code. This comparison used an earlier Modern build, from December 29.</p>
+<p>A larger heap takes memory that Linux would use to cache files. These workers have 128 GiB, and the SF1000 data doesn't fit.</p>
+<div class="table-wrap wide" tabindex="0" role="region" aria-label="Data table"><table>
+<thead>
+<tr>
+<th scope="col">Heap per worker</th>
+<th scope="col" style="text-align:right">TPC-H</th>
+<th scope="col" style="text-align:right">TPC-DS</th>
+<th scope="col" style="text-align:right">Four clients</th>
+<th scope="col" style="text-align:right">NVMe read, TPC-H</th>
+<th scope="col" style="text-align:right">Longest pause, four clients</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G1, 100 GiB</td>
+<td style="text-align:right">131.0 s</td>
+<td style="text-align:right">154.3 s</td>
+<td style="text-align:right">179.5 s</td>
+<td style="text-align:right">599 GB</td>
+<td style="text-align:right">214 ms</td>
+</tr>
+<tr>
+<td>G1, 64 GiB</td>
+<td style="text-align:right">124.2 s</td>
+<td style="text-align:right">149.6 s</td>
+<td style="text-align:right">176.4 s</td>
+<td style="text-align:right">110 GB</td>
+<td style="text-align:right">313 ms</td>
+</tr>
+<tr>
+<td>ZGC, 48 GiB soft limit</td>
+<td style="text-align:right">123.8 s</td>
+<td style="text-align:right">153.3 s</td>
+<td style="text-align:right">182.0 s</td>
+<td style="text-align:right">3 GB</td>
+<td style="text-align:right">0.07 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>Without the middle row this looks like a win for ZGC, but most of the gain comes from the smaller heap. ZGC gives you almost no pauses. It didn't improve p95 query time, and used 3.5 to 6.2% more CPU on TPC-DS and the four-client mix.</p>
+<p>I recommend starting with a fixed G1 heap. Look at ZGC if pauses matter more than throughput, or if Trino shares its host. G1 at 64 GiB is tight. In this table's four-client runs, 61 collections ran out of free regions and two workers needed a full collection, so it isn't a safe default.</p>
+<p><strong>Huge pages.</strong> With 4 KiB pages, a 1 GiB table needs 262,144 address translations. With 2 MiB pages it needs 512. In a separate test that cut TPC-H CPU by about 5%. Both engines had them on in my benchmarks, and Trino's Docker image now does too.</p>
+<p>Next: <a href="beyond.html">Beyond the benchmarks</a>, the work that isn't in any of these numbers.</p>
+
+<div class="legacy"><p id="adaptive"><a href="beyond.html#adaptive">Continue to Beyond the benchmarks</a></p><p id="variant"><a href="beyond.html#variant">Continue to Beyond the benchmarks</a></p><p id="compression"><a href="beyond.html#compression">Continue to Beyond the benchmarks</a></p><p id="views"><a href="beyond.html#views">Continue to Beyond the benchmarks</a></p><p id="history"><a href="beyond.html#views">Continue to Beyond the benchmarks</a></p><p id="batch-compiler"><a href="beyond.html#batch-compiler">Continue to Beyond the benchmarks</a></p><p id="batch-apis"><a href="beyond.html#batch-compiler">Continue to Beyond the benchmarks</a></p><p id="control-plane"><a href="beyond.html#control-plane">Continue to Beyond the benchmarks</a></p><p id="scheduler-test"><a href="beyond.html#control-plane">Continue to Beyond the benchmarks</a></p><p id="movement"><a href="beyond.html#movement">Continue to Beyond the benchmarks</a></p><p id="handoff"><a href="beyond.html#movement">Continue to Beyond the benchmarks</a></p></div></article>
+</div>
+</main>
+<footer><div class="wrap"><a class="brand" href="index.html"><img src="assets/trino.svg" width="24" height="36" alt="">Modern Trino</a><nav aria-label="Footer"><a href="index.html">Overview</a>
+      <a href="benchmarks.html">Benchmarks</a>
+      <a href="architecture.html" aria-current="page">Architecture</a>
+      <a href="configuration.html">Configuration</a>
+      <a href="about.html">About</a></nav><a href="#main">Back to top ↑</a></div></footer>
+</body>
+</html>

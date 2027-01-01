@@ -1,0 +1,604 @@
+{
+  "date": "2026-12-26",
+  "suite": "TPC-DS",
+  "scaleFactor": 100,
+  "host": "r9g.8xlarge",
+  "workers": 1,
+  "workerVcpus": 32,
+  "storage": "Iceberg on local disk",
+  "engine": "V2",
+  "setting": "optimizer.fuse-global-aggregations.enabled",
+  "description": "One V2 build, four server processes in off, on, on, off order. Each process ran two warm-ups and five measured rounds. Compute each median from the ten measured values for that query and setting. All four queries returned identical results. The suite rankings use other builds and runs.",
+  "metrics": {
+    "wallMs": "Elapsed milliseconds",
+    "cpuMs": "Query CPU milliseconds",
+    "inputBytes": "Input bytes, before conversion to decimal GB",
+    "stages": "Number of execution stages"
+  },
+  "queries": {
+    "q09": {
+      "off": [
+        {
+          "process": 1,
+          "wallMs": 2109.746,
+          "cpuMs": 52422,
+          "inputBytes": 9454429811,
+          "stages": 17
+        },
+        {
+          "process": 1,
+          "wallMs": 2284.647,
+          "cpuMs": 52129,
+          "inputBytes": 9454429811,
+          "stages": 17
+        },
+        {
+          "process": 1,
+          "wallMs": 2034.863,
+          "cpuMs": 53149,
+          "inputBytes": 9454429811,
+          "stages": 17
+        },
+        {
+          "process": 1,
+          "wallMs": 2049.533,
+          "cpuMs": 53146,
+          "inputBytes": 9454429811,
+          "stages": 17
+        },
+        {
+          "process": 1,
+          "wallMs": 1982.723,
+          "cpuMs": 52944,
+          "inputBytes": 9454429811,
+          "stages": 17
+        },
+        {
+          "process": 4,
+          "wallMs": 2081.136,
+          "cpuMs": 52329,
+          "inputBytes": 9454429811,
+          "stages": 17
+        },
+        {
+          "process": 4,
+          "wallMs": 1969.356,
+          "cpuMs": 52437,
+          "inputBytes": 9454429811,
+          "stages": 17
+        },
+        {
+          "process": 4,
+          "wallMs": 2107.382,
+          "cpuMs": 52793,
+          "inputBytes": 9454429811,
+          "stages": 17
+        },
+        {
+          "process": 4,
+          "wallMs": 1899.71,
+          "cpuMs": 53521,
+          "inputBytes": 9454429811,
+          "stages": 17
+        },
+        {
+          "process": 4,
+          "wallMs": 1977.714,
+          "cpuMs": 53484,
+          "inputBytes": 9454429811,
+          "stages": 17
+        }
+      ],
+      "on": [
+        {
+          "process": 2,
+          "wallMs": 1071.302,
+          "cpuMs": 26326,
+          "inputBytes": 1358783266,
+          "stages": 3
+        },
+        {
+          "process": 2,
+          "wallMs": 1028.427,
+          "cpuMs": 26397,
+          "inputBytes": 1358783266,
+          "stages": 3
+        },
+        {
+          "process": 2,
+          "wallMs": 1010.785,
+          "cpuMs": 26319,
+          "inputBytes": 1358783266,
+          "stages": 3
+        },
+        {
+          "process": 2,
+          "wallMs": 1041.842,
+          "cpuMs": 26438,
+          "inputBytes": 1358783266,
+          "stages": 3
+        },
+        {
+          "process": 2,
+          "wallMs": 1018.876,
+          "cpuMs": 26356,
+          "inputBytes": 1358783266,
+          "stages": 3
+        },
+        {
+          "process": 3,
+          "wallMs": 1066.416,
+          "cpuMs": 26365,
+          "inputBytes": 1358783266,
+          "stages": 3
+        },
+        {
+          "process": 3,
+          "wallMs": 1023.275,
+          "cpuMs": 26329,
+          "inputBytes": 1358783266,
+          "stages": 3
+        },
+        {
+          "process": 3,
+          "wallMs": 1017.996,
+          "cpuMs": 26247,
+          "inputBytes": 1358783266,
+          "stages": 3
+        },
+        {
+          "process": 3,
+          "wallMs": 1020.102,
+          "cpuMs": 26388,
+          "inputBytes": 1358783266,
+          "stages": 3
+        },
+        {
+          "process": 3,
+          "wallMs": 982.672,
+          "cpuMs": 26307,
+          "inputBytes": 1358783266,
+          "stages": 3
+        }
+      ]
+    },
+    "q28": {
+      "off": [
+        {
+          "process": 1,
+          "wallMs": 2277.26,
+          "cpuMs": 63490,
+          "inputBytes": 9520993404,
+          "stages": 13
+        },
+        {
+          "process": 1,
+          "wallMs": 2287.598,
+          "cpuMs": 63987,
+          "inputBytes": 9520993404,
+          "stages": 13
+        },
+        {
+          "process": 1,
+          "wallMs": 2214.552,
+          "cpuMs": 63799,
+          "inputBytes": 9520993404,
+          "stages": 13
+        },
+        {
+          "process": 1,
+          "wallMs": 2218.792,
+          "cpuMs": 63746,
+          "inputBytes": 9520993404,
+          "stages": 13
+        },
+        {
+          "process": 1,
+          "wallMs": 2341.636,
+          "cpuMs": 62769,
+          "inputBytes": 9520993404,
+          "stages": 13
+        },
+        {
+          "process": 4,
+          "wallMs": 2269.563,
+          "cpuMs": 63267,
+          "inputBytes": 9520993404,
+          "stages": 13
+        },
+        {
+          "process": 4,
+          "wallMs": 2270.431,
+          "cpuMs": 63176,
+          "inputBytes": 9520993404,
+          "stages": 13
+        },
+        {
+          "process": 4,
+          "wallMs": 2332.807,
+          "cpuMs": 63331,
+          "inputBytes": 9520993404,
+          "stages": 13
+        },
+        {
+          "process": 4,
+          "wallMs": 2240.226,
+          "cpuMs": 62799,
+          "inputBytes": 9520993404,
+          "stages": 13
+        },
+        {
+          "process": 4,
+          "wallMs": 2212.233,
+          "cpuMs": 63325,
+          "inputBytes": 9520993404,
+          "stages": 13
+        }
+      ],
+      "on": [
+        {
+          "process": 2,
+          "wallMs": 1038.972,
+          "cpuMs": 23770,
+          "inputBytes": 1586832234,
+          "stages": 3
+        },
+        {
+          "process": 2,
+          "wallMs": 1169.574,
+          "cpuMs": 30385,
+          "inputBytes": 1586832234,
+          "stages": 3
+        },
+        {
+          "process": 2,
+          "wallMs": 923.035,
+          "cpuMs": 23655,
+          "inputBytes": 1586832234,
+          "stages": 3
+        },
+        {
+          "process": 2,
+          "wallMs": 900.544,
+          "cpuMs": 23627,
+          "inputBytes": 1586832234,
+          "stages": 3
+        },
+        {
+          "process": 2,
+          "wallMs": 901.506,
+          "cpuMs": 23420,
+          "inputBytes": 1586832234,
+          "stages": 3
+        },
+        {
+          "process": 3,
+          "wallMs": 958.952,
+          "cpuMs": 23257,
+          "inputBytes": 1586832234,
+          "stages": 3
+        },
+        {
+          "process": 3,
+          "wallMs": 1106.649,
+          "cpuMs": 27432,
+          "inputBytes": 1586832234,
+          "stages": 3
+        },
+        {
+          "process": 3,
+          "wallMs": 1048.87,
+          "cpuMs": 26707,
+          "inputBytes": 1586832234,
+          "stages": 3
+        },
+        {
+          "process": 3,
+          "wallMs": 899.113,
+          "cpuMs": 22933,
+          "inputBytes": 1586832234,
+          "stages": 3
+        },
+        {
+          "process": 3,
+          "wallMs": 887.755,
+          "cpuMs": 22994,
+          "inputBytes": 1586832234,
+          "stages": 3
+        }
+      ]
+    },
+    "q88": {
+      "off": [
+        {
+          "process": 1,
+          "wallMs": 1947.079,
+          "cpuMs": 35983,
+          "inputBytes": 6072498200,
+          "stages": 19
+        },
+        {
+          "process": 1,
+          "wallMs": 1738.515,
+          "cpuMs": 35912,
+          "inputBytes": 6072498200,
+          "stages": 19
+        },
+        {
+          "process": 1,
+          "wallMs": 1847.216,
+          "cpuMs": 35840,
+          "inputBytes": 6072498200,
+          "stages": 19
+        },
+        {
+          "process": 1,
+          "wallMs": 2077.7,
+          "cpuMs": 36002,
+          "inputBytes": 6072498200,
+          "stages": 19
+        },
+        {
+          "process": 1,
+          "wallMs": 1658.962,
+          "cpuMs": 35825,
+          "inputBytes": 6072498200,
+          "stages": 19
+        },
+        {
+          "process": 4,
+          "wallMs": 1817.095,
+          "cpuMs": 35860,
+          "inputBytes": 6072498200,
+          "stages": 19
+        },
+        {
+          "process": 4,
+          "wallMs": 1918.35,
+          "cpuMs": 35940,
+          "inputBytes": 6072498200,
+          "stages": 19
+        },
+        {
+          "process": 4,
+          "wallMs": 1767.636,
+          "cpuMs": 35775,
+          "inputBytes": 6072498200,
+          "stages": 19
+        },
+        {
+          "process": 4,
+          "wallMs": 1688.975,
+          "cpuMs": 36002,
+          "inputBytes": 6072498200,
+          "stages": 19
+        },
+        {
+          "process": 4,
+          "wallMs": 1933.044,
+          "cpuMs": 36018,
+          "inputBytes": 6072498200,
+          "stages": 19
+        }
+      ],
+      "on": [
+        {
+          "process": 2,
+          "wallMs": 334.416,
+          "cpuMs": 5629,
+          "inputBytes": 759106193,
+          "stages": 5
+        },
+        {
+          "process": 2,
+          "wallMs": 443.579,
+          "cpuMs": 8907,
+          "inputBytes": 759106193,
+          "stages": 5
+        },
+        {
+          "process": 2,
+          "wallMs": 276.15,
+          "cpuMs": 5186,
+          "inputBytes": 759106193,
+          "stages": 5
+        },
+        {
+          "process": 2,
+          "wallMs": 272.494,
+          "cpuMs": 5163,
+          "inputBytes": 759106193,
+          "stages": 5
+        },
+        {
+          "process": 2,
+          "wallMs": 283.588,
+          "cpuMs": 5334,
+          "inputBytes": 759106193,
+          "stages": 5
+        },
+        {
+          "process": 3,
+          "wallMs": 319.032,
+          "cpuMs": 5198,
+          "inputBytes": 759106193,
+          "stages": 5
+        },
+        {
+          "process": 3,
+          "wallMs": 315.769,
+          "cpuMs": 5085,
+          "inputBytes": 759106193,
+          "stages": 5
+        },
+        {
+          "process": 3,
+          "wallMs": 440.902,
+          "cpuMs": 9085,
+          "inputBytes": 759106193,
+          "stages": 5
+        },
+        {
+          "process": 3,
+          "wallMs": 281.826,
+          "cpuMs": 5293,
+          "inputBytes": 759106193,
+          "stages": 5
+        },
+        {
+          "process": 3,
+          "wallMs": 279.865,
+          "cpuMs": 5523,
+          "inputBytes": 759106193,
+          "stages": 5
+        }
+      ]
+    },
+    "q90": {
+      "off": [
+        {
+          "process": 1,
+          "wallMs": 143.596,
+          "cpuMs": 2367,
+          "inputBytes": 513268836,
+          "stages": 7
+        },
+        {
+          "process": 1,
+          "wallMs": 132.963,
+          "cpuMs": 2294,
+          "inputBytes": 513268836,
+          "stages": 7
+        },
+        {
+          "process": 1,
+          "wallMs": 132.621,
+          "cpuMs": 2386,
+          "inputBytes": 513268836,
+          "stages": 7
+        },
+        {
+          "process": 1,
+          "wallMs": 131.304,
+          "cpuMs": 2237,
+          "inputBytes": 513268836,
+          "stages": 7
+        },
+        {
+          "process": 1,
+          "wallMs": 124.79,
+          "cpuMs": 2134,
+          "inputBytes": 513268836,
+          "stages": 7
+        },
+        {
+          "process": 4,
+          "wallMs": 146.358,
+          "cpuMs": 2217,
+          "inputBytes": 513268836,
+          "stages": 7
+        },
+        {
+          "process": 4,
+          "wallMs": 140.894,
+          "cpuMs": 2354,
+          "inputBytes": 513268836,
+          "stages": 7
+        },
+        {
+          "process": 4,
+          "wallMs": 130.642,
+          "cpuMs": 2305,
+          "inputBytes": 513268836,
+          "stages": 7
+        },
+        {
+          "process": 4,
+          "wallMs": 132.292,
+          "cpuMs": 2366,
+          "inputBytes": 513268836,
+          "stages": 7
+        },
+        {
+          "process": 4,
+          "wallMs": 142.172,
+          "cpuMs": 2713,
+          "inputBytes": 513268836,
+          "stages": 7
+        }
+      ],
+      "on": [
+        {
+          "process": 2,
+          "wallMs": 116.709,
+          "cpuMs": 1185,
+          "inputBytes": 256656332,
+          "stages": 5
+        },
+        {
+          "process": 2,
+          "wallMs": 144.855,
+          "cpuMs": 1682,
+          "inputBytes": 256656332,
+          "stages": 5
+        },
+        {
+          "process": 2,
+          "wallMs": 116.805,
+          "cpuMs": 1333,
+          "inputBytes": 256656332,
+          "stages": 5
+        },
+        {
+          "process": 2,
+          "wallMs": 109.284,
+          "cpuMs": 1162,
+          "inputBytes": 256656332,
+          "stages": 5
+        },
+        {
+          "process": 2,
+          "wallMs": 105.262,
+          "cpuMs": 1171,
+          "inputBytes": 256656332,
+          "stages": 5
+        },
+        {
+          "process": 3,
+          "wallMs": 125.418,
+          "cpuMs": 1405,
+          "inputBytes": 256656332,
+          "stages": 5
+        },
+        {
+          "process": 3,
+          "wallMs": 119.61,
+          "cpuMs": 1463,
+          "inputBytes": 256656332,
+          "stages": 5
+        },
+        {
+          "process": 3,
+          "wallMs": 149.787,
+          "cpuMs": 1872,
+          "inputBytes": 256656332,
+          "stages": 5
+        },
+        {
+          "process": 3,
+          "wallMs": 109.246,
+          "cpuMs": 1162,
+          "inputBytes": 256656332,
+          "stages": 5
+        },
+        {
+          "process": 3,
+          "wallMs": 110.873,
+          "cpuMs": 1282,
+          "inputBytes": 256656332,
+          "stages": 5
+        }
+      ]
+    }
+  }
+}

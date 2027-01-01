@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to try Modern Trino | Modern Trino</title>
+  <meta name="description" content="Run Modern Trino in Docker, load 10 GB of sample data, and compare both engines side by side. See how to configure your own cluster.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Modern Trino">
+  <meta property="og:title" content="How to try Modern Trino">
+  <meta property="og:description" content="Run Modern Trino in Docker, load 10 GB of sample data, and compare both engines side by side. See how to configure your own cluster.">
+  <meta property="og:image" content="https://dain.github.io/modern-trino/assets/modern-trino-rabbit.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Trino rabbit centered between curved pink and navy stripes.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://dain.github.io/modern-trino/assets/modern-trino-rabbit.png">
+  <link rel="image_src" href="https://dain.github.io/modern-trino/assets/modern-trino-rabbit.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/trino-stripes-icon.png">
+  <link rel="icon" href="assets/trino.svg">
+  <link rel="preload" href="assets/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=2bce4878">
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('trino-v2-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') } catch {}</script>
+  <script defer src="app.js?v=9557cb56"></script>
+  <link rel="stylesheet" href="configuration.css?v=ab24fdc8">
+  <script defer src="configuration.js?v=f85a688e"></script>
+  <script defer src="analytics.js?v=9b31a752"></script>
+  <style>
+    .guide-table :is(th,td) {text-align:left;vertical-align:top;overflow-wrap:anywhere}
+    .guide-table td {font:inherit}
+    .guide-table th:first-child {width:32%}
+    #verify .guide-table th:first-child {width:17%}
+    @media(max-width:650px) {
+      .guide-table, .guide-table tbody, .guide-table tr {display:block}
+      .guide-table thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+      .guide-table tr {padding:14px 0;border-bottom:1px solid var(--line)}
+      .guide-table :is(th,td) {display:block;width:auto!important;padding:3px 0;border:0}
+      .guide-table th {font-weight:650;color:var(--ink)}
+      .guide-table td::before {content:attr(data-label) " · ";color:var(--quiet)}
+      #try pre, #verify pre {padding:15px;font-size:14px}
+    }
+  </style>
+</head>
+<body data-page="configuration">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap mast">
+    <a class="brand" href="index.html" aria-label="Modern Trino home"><img src="assets/trino.svg" width="31" height="46" alt="">Trino</a>
+    <nav aria-label="Primary" id="menu">
+      <a href="index.html">Overview</a>
+      <a href="benchmarks.html">Benchmarks</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="configuration.html" aria-current="page">Configuration</a>
+      <a href="about.html">About</a>
+    </nav>
+    <div class="tools">
+      <a class="repo" href="https://github.com/trinodb/trino/issues/33101" aria-label="Tracking issue #33101 for Trino engine modernization on GitHub" title="Trino engine modernization #33101"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.4-1.34-1.77-1.34-1.77-1.09-.74.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.08 1.83 2.82 1.3 3.51.99.11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.4 11.4 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.3c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg>Tracking issue</a>
+      <button class="icon" id="theme" aria-label="Use dark theme"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path class="moon" d="M21 14A9.3 9.3 0 0 1 10 3a9.25 9.25 0 1 0 11 11Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g></svg></button>
+      <button id="toggle" class="icon" aria-label="Navigation" aria-expanded="false" aria-controls="menu"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap">
+<div class="byline">
+  <span>Experimental work by <a href="https://github.com/dain/trino" aria-label="Dain Sundstrom’s Trino repository on GitHub" title="Dain’s Trino repository on GitHub">Dain Sundstrom<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.4-1.34-1.77-1.34-1.77-1.09-.74.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.08 1.83 2.82 1.3 3.51.99.11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.4 11.4 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.3c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a></span>
+  <a href="https://www.linkedin.com/in/dainsundstrom/" aria-label="LinkedIn profile for Dain Sundstrom" title="Dain Sundstrom on LinkedIn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M1.77 0h20.46A1.77 1.77 0 0 1 24 1.77v20.46A1.77 1.77 0 0 1 22.23 24H1.77A1.77 1.77 0 0 1 0 22.23V1.77A1.77 1.77 0 0 1 1.77 0ZM5.34 3.29a2.06 2.06 0 1 0 0 4.12 2.06 2.06 0 0 0 0-4.12ZM3.56 8.98h3.56v11.46H3.56ZM9.35 8.98h3.41v1.57h.05c.47-.9 1.63-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35Z"/></svg></a>
+</div>
+<div class="intro"><h1>How to try Modern Trino</h1><p>Start the Docker image, load 10 GB of sample data, and run the same query on the new and old engines. Everything here is experimental.</p></div>
+<div class="book">
+  <aside><nav aria-label="On this page">
+    <a href="#try">How to try this</a>
+    <a href="#verify">Check which engine ran</a>
+    <a href="#session">Use your own cluster</a>
+    <a href="#preview">What’s in upstream Trino</a>
+    <a href="#benchmark-settings">Benchmark settings</a>
+    <a href="#regulator">Regex and LIKE</a>
+    <a href="#worker-heap">G1 or ZGC</a>
+  </nav></aside>
+  <article>
+<section id="try">
+  <h2>How to try this</h2>
+  <p>You only need <strong>Docker</strong> with at least 8 GB of memory. The public <a href="https://github.com/users/dain/packages/container/package/trino">multi-arch image</a> (<code>linux/amd64</code> and <code>linux/arm64</code>) is built from <a href="https://github.com/dain/trino/tree/user/dain/modern"><code>user/dain/modern</code></a> at <a href="https://github.com/dain/trino/commit/71dd90b32ddf78669f5a7920aa17f3589346014b"><code>71dd90b32dd</code></a>, with V2 execution, Cascades, and a local Iceberg <code>demo</code> catalog already enabled.</p>
+
+  <h3>1. Start the container</h3>
+  <pre><code>docker run -d --rm --name trino-modern -p 127.0.0.1:8080:8080 ghcr.io/dain/trino:modern
+docker logs -f trino-modern</code></pre>
+  <p>Wait for <code>SERVER STARTED</code>, then press <kbd>Ctrl-C</kbd> to stop following the logs. Trino keeps running. To pin this exact build, use <code>ghcr.io/dain/trino:71dd90b32dd</code>.</p>
+
+  <h3>2. Load the sample data</h3>
+  <p>Open the Trino CLI in the container.</p>
+  <pre><code>docker exec -it trino-modern trino --catalog demo --schema tpch</code></pre>
+  <p>Run these statements in the CLI. They generate the sample rows once and write them to local Parquet files. Both engines will read the same files, so the comparison leaves out the cost of generating rows.</p>
+  <pre><code>CREATE SCHEMA demo.tpch;
+CREATE TABLE customer AS SELECT * FROM tpch.sf10.customer;
+CREATE TABLE orders   AS SELECT * FROM tpch.sf10.orders;
+CREATE TABLE lineitem AS SELECT * FROM tpch.sf10.lineitem;</code></pre>
+
+  <h3>3. Compare the engines</h3>
+  <p>This version of <a href="architecture.html#query">TPC-H q18</a> finds the ten most expensive orders whose line items total more than 300 units. Run it about six times to warm up the JVM. Compare the later runs.</p>
+  <pre><code>SELECT c.name, o.orderkey, o.totalprice, sum(l.quantity) AS quantity
+FROM customer c
+JOIN orders o ON c.custkey = o.custkey
+JOIN lineitem l ON o.orderkey = l.orderkey
+WHERE o.orderkey IN (
+    SELECT orderkey FROM lineitem
+    GROUP BY orderkey HAVING sum(quantity) &gt; 300)
+GROUP BY c.name, o.orderkey, o.totalprice
+ORDER BY o.totalprice DESC
+LIMIT 10;</code></pre>
+  <p>In the same CLI session, turn off both switches and run the query six more times.</p>
+  <pre><code>SET SESSION v2_optimizer_enabled = false;
+SET SESSION v2_execution_enabled = false;</code></pre>
+  <p>Restore the settings when you’re done.</p>
+  <pre><code>RESET SESSION v2_optimizer_enabled;
+RESET SESSION v2_execution_enabled;</code></pre>
+  <p>On a 16-core Arm server, the first run took over a second. Once the JVM warmed up, the query took about <strong>250 ms with both on</strong> and <strong>490 ms with both off</strong>. Try changing one switch at a time to see how each affects your query.</p>
+  <p>Both runs use the same build, so even with both switches off you still get the other improvements that have merged into Trino. The <a href="benchmarks.html#build-notes">full benchmark comparison</a> uses the official Trino 484 release.</p>
+  <p>Keep the container running to check which engine ran. When you’re finished, exit the CLI and run <code>docker stop trino-modern</code> in your shell. Docker removes the container and its sample data.</p>
+
+  <details><summary>Build the image from source instead</summary>
+    <p>You’ll need <strong>Git, JDK 25.0.1 or newer, and Docker with Buildx</strong>. On Arm or Apple silicon, replace <code>amd64</code> with <code>arm64</code>. The <code>-x</code> flag skips the Docker image smoke test so you can build without <code>jq</code>.</p>
+    <pre><code>git clone --depth 1 --branch user/dain/modern https://github.com/dain/trino.git
+cd trino
+
+cat &gt;&gt; core/docker/default/etc/config.properties &lt;&lt;'EOF'
+experimental.v2-execution-enabled=true
+v2-optimizer.enabled=true
+EOF
+
+cat &gt; core/docker/default/etc/catalog/demo.properties &lt;&lt;'EOF'
+connector.name=iceberg
+iceberg.catalog.type=TESTING_FILE_METASTORE
+hive.metastore.catalog.dir=local:///warehouse
+fs.native-local.enabled=true
+local.location=/data/trino
+EOF
+
+./mvnw -T1C package -DskipTests -Dmaven.javadoc.skip=true -Dair.check.skip-all=true -pl '!docs'
+core/docker/build.sh -a amd64 --exact-tag trino:modern -x
+docker run -d --rm --name trino-modern -p 127.0.0.1:8080:8080 trino:modern</code></pre>
+  </details>
+</section>
+<section id="verify">
+  <h2>Check which engine ran</h2>
+  <p><strong>Which optimizer planned the query?</strong> Put <code>EXPLAIN (TYPE MEMO)</code> before the <code>SELECT</code>. If Cascades planned it, the output starts with <code>Cheapest plan</code>. Otherwise, the error tells you whether Cascades is off or why it fell back to the original optimizer.</p>
+  <p><strong>Which engine executed it?</strong> Open the query in the <a href="http://localhost:8080/ui/">local Trino web UI</a> and look under <strong>Stage performance</strong>. Check the operator names in each stage. A single query can use both engines.</p>
+  <table class="guide-table">
+    <thead><tr><th scope="col">Operation</th><th scope="col">V2</th><th scope="col">Original engine</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Table scan</th><td data-label="V2"><code>TableScanBatchSource</code></td><td data-label="Original engine"><code>TableScanOperator</code> or <code>ScanFilterAndProjectOperator</code></td></tr>
+      <tr><th scope="row">Task output</th><td data-label="V2"><code>TaskOutputSink</code> or <code>PartitionedOutputSink</code></td><td data-label="Original engine"><code>TaskOutputOperator</code> or <code>PartitionedOutputOperator</code></td></tr>
+    </tbody>
+  </table>
+  <p>To check from a shell, replace <code>QUERY_ID</code> with the ID the CLI printed for the <code>SELECT</code>. This lists the output operators in the query report.</p>
+  <pre><code>docker exec trino-modern curl -s -H 'X-Trino-User: admin' \
+  localhost:8080/v1/query/QUERY_ID | grep -oE '"operatorType":"[A-Za-z]*Output[A-Za-z]*"' | sort | uniq -c</code></pre>
+  <p><code>EXPLAIN ANALYZE</code> shows timings but doesn’t name the engine. <code>SHOW SESSION</code> hides <code>v2_execution_enabled</code> and <code>v2_optimizer_enabled</code>. You can still set them with <code>SET SESSION</code> when the server has <code>experimental.v2-execution-enabled=true</code>.</p>
+</section>
+<section id="session">
+  <h2>Use your own cluster</h2>
+  <p>Check your version with <code>SELECT version();</code> and review <a href="#preview">what’s in upstream Trino</a> first. <strong>Trino 484 rejects both settings at startup.</strong> Use the same experimental build on the coordinator and every worker.</p>
+  <p>Add both lines to <code>etc/config.properties</code> on every node. Enabling the optimizer without enabling V2 execution prevents the server from starting.</p>
+  <pre><code>experimental.v2-execution-enabled=true
+v2-optimizer.enabled=true</code></pre>
+  <p>Use JDK 25 or newer and add these options to <code>etc/jvm.config</code>. The Docker image already includes the first two.</p>
+  <pre><code>--add-opens=java.base/java.lang=ALL-UNNAMED
+--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED
+-XX:+UseTransparentHugePages</code></pre>
+  <p>Restart the cluster. The first two options let V2 run drivers on virtual threads with dedicated carrier threads. Look for <code>Drivers run on virtual threads with ... carriers of their own</code> in the startup log. Without those options, Trino can still start. It logs <code>Drivers run on platform threads</code> instead.</p>
+</section>
+<section id="preview">
+  <h2>What’s in upstream Trino</h2>
+  <p><strong>Both V2 execution and Cascades are off by default.</strong> The Trino community decides which changes to adopt and which to make the default.</p>
+  <table class="guide-table">
+    <thead><tr><th scope="col">Feature</th><th scope="col">Upstream <code>master</code></th><th scope="col"><code>user/dain/modern</code></th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Flat aggregation and sorting, columnar filters and projections</th><td data-label="Upstream master">On by default</td><td data-label="user/dain/modern">On by default</td></tr>
+      <tr><th scope="row">V2 execution</th><td data-label="Upstream master">Merged, off by default. Follow-up PRs are open.</td><td data-label="user/dain/modern">Included, off by default</td></tr>
+      <tr><th scope="row">Regulator, packed exchange pages, adaptive filter waits, Parquet prefetch and native disk cache</th><td data-label="Upstream master">Merged, opt-in</td><td data-label="user/dain/modern">Included, opt-in</td></tr>
+      <tr><th scope="row">Cascades optimizer</th><td data-label="Upstream master">Not merged. <a href="https://github.com/trinodb/trino/issues/33632">#33632</a> tracks draft PRs #33633–#33636.</td><td data-label="user/dain/modern">Included, off by default</td></tr>
+      <tr><th scope="row">Batch expression compiler and scan Bloom filters</th><td data-label="Upstream master">Not merged</td><td data-label="user/dain/modern">On by default</td></tr>
+      <tr><th scope="row">Shared fragments</th><td data-label="Upstream master">Not merged. <a href="https://github.com/trinodb/trino/pull/33128">#33128</a> is open.</td><td data-label="user/dain/modern">Included, opt-in</td></tr>
+    </tbody>
+  </table>
+  <p>Follow <a href="https://github.com/trinodb/trino/issues/33101">Trino issue #33101</a> for the latest changes. I ran the December 31 benchmarks on <a href="https://github.com/dain/trino/commit/71dd90b32ddf78669f5a7920aa17f3589346014b"><code>71dd90b32dd</code></a> on <a href="https://github.com/dain/trino/tree/user/dain/modern"><code>user/dain/modern</code></a>.</p>
+</section>
+<section id="benchmark-settings">
+  <h2>December 31 benchmark settings</h2>
+  <p>To reproduce the settings I used, start with the <a href="#session">two engine switches</a> above. I also enabled seven features in <code>etc/config.properties</code>.</p>
+  <pre><code>experimental.vectorized-expressions.enabled=true
+regex-library=REGULATOR
+like-library=REGULATOR
+optimizer.share-common-fragments=true
+dynamic-filtering.wait-policy=ADAPTIVE
+exchange.packed-block-encodings.enabled=true
+dynamic-filtering.bloom-filter.enabled=true</code></pre>
+  <p>I pinned these six settings to their defaults in the benchmark build. The last one applies to cluster scans.</p>
+  <pre><code>v2-optimizer.adaptive-reoptimization.enabled=false
+experimental.batch-expression-compiler.enabled=true
+experimental.batch-expression-compiler.adaptive-enabled=true
+dynamic-filtering.bloom-filter.wait-timeout=0s
+dynamic-filtering.bloom-filter.min-probe-size-per-task=16GB
+dynamic-filtering.scan-bloom-filter.enabled=true</code></pre>
+  <p>The <a href="beyond.html#preshuffle">pre-shuffle Bloom filter</a> never waits and has a 16 GB probe threshold per task. The <a href="beyond.html#batch-compiler">batch compiler</a> times generated loops before switching to them.</p>
+  <details><summary>Single machine</summary>
+    <p>Both Trino builds used fixed 128 GiB G1 heaps with <code>-XX:-G1UseAdaptiveIHOP</code> and transparent huge pages. The earlier <code>-Xms4G -Xmx16G</code> run kept adaptive marking on. See the <a href="benchmarks.html#build-notes">baseline check</a> for the difference between the harness and the packaged 484 server.</p>
+  </details>
+  <details><summary>Cluster scans</summary>
+    <p>On both the 1 TB and 10 TB clusters, I used <a href="internals.html#bloom">cross-task scan Bloom filters</a> and enabled asynchronous Parquet prefetch in the Iceberg catalog properties file.</p>
+    <pre><code>iceberg.parquet-prefetch.enabled=true</code></pre>
+  </details>
+  <details><summary>Four workers at 1 TB (SF1000)</summary>
+    <p>With 100 GiB per worker on both builds, Modern took 116.4 s on TPC-H and 114.4 s on TPC-DS. At 64 GiB it took 108.0 and 111.3 s. A smaller heap leaves more memory for the page cache. Test under the concurrency you expect.</p>
+  </details>
+  <details><summary>Eight workers at 10 TB (SF10000) and NVMe spill</summary>
+    <p>The query limit was 68% of each worker’s heap. <a href="benchmarks.html#ten-exclusions">TPC-H q18</a> spilled 62–76 GiB across the cluster. I used a separate NVMe spill directory in all three cache modes.</p>
+    <pre><code>query.max-memory=1500GB
+query.max-memory-per-node=68%
+spill-enabled=true
+max-spill-per-node=1TB
+query-max-spill-per-node=1TB</code></pre>
+    <p>Set <code>spiller-spill-path</code> to a writable directory on the worker’s local disk.</p>
+  </details>
+  <details><summary>Native local disk cache</summary>
+    <p>I used the <a href="internals.html#disk-cache">native cache</a> for the cluster runs with cached reads. For example, create <code>etc/cache-manager-local.properties</code> on every node. Choose a fresh, writable directory and a size that fits the disk.</p>
+    <pre><code>cache-manager.name=local
+fs.cache.directories=/mnt/nvme/trino-cache
+fs.cache.max-sizes=500GB</code></pre>
+    <p>Point <code>etc/config.properties</code> at that file. Use only one disk cache manager per node.</p>
+    <pre><code>cache-manager.config-files=etc/cache-manager-local.properties</code></pre>
+    <p>Enable the cache in the Iceberg catalog properties file and restart the cluster.</p>
+    <pre><code>fs.cache.enabled=true</code></pre>
+  </details>
+  <details><summary>Adaptive exchange compression</summary>
+    <p>I ran without exchange compression. To try <a href="beyond.html#compression">adaptive compression</a>, set <code>exchange.compression-codec</code> to <code>LZ4</code> or <code>ZSTD</code> and <code>exchange.adaptive-compression-enabled=true</code>. The setting has no effect with the default codec, <code>NONE</code>.</p>
+  </details>
+  <details><summary>Adaptive re-optimization</summary>
+    <p>I left <a href="beyond.html#adaptive">mid-query replanning</a> off. To try it in one session, run your query between these statements.</p>
+    <pre><code>SET SESSION v2_optimizer_adaptive_reoptimization_enabled = true;
+-- Run the query here.
+RESET SESSION v2_optimizer_adaptive_reoptimization_enabled;</code></pre>
+  </details>
+</section>
+<section id="regulator">
+  <h2>Regex and LIKE</h2>
+  <p>Regulator matches patterns directly against UTF-8 data. Trino 484 doesn’t include Regulator. On builds that support it, set either or both properties in <code>etc/config.properties</code> and restart.</p>
+  <pre><code>regex-library=REGULATOR
+like-library=REGULATOR</code></pre>
+  <p>Test existing patterns first. Regulator rejects lookaround and backreferences without falling back to Joni. For example, this query uses lookahead.</p>
+  <pre><code>SELECT regexp_like('a', 'a(?=b)');</code></pre>
+  <p>With Regulator enabled, it fails with <code>unsupported regular-expression construct: lookahead at byte offset 1</code>.</p>
+  <p>The upstream defaults are <code>regex-library=JONI</code> and <code>like-library=TRINO</code>. Neither property has a session override.</p>
+</section>
+<section id="worker-heap">
+  <h2>G1 or ZGC</h2>
+  <p><strong>Use G1 with a fixed heap unless you have a reason not to.</strong> Set <code>-Xms</code> equal to <code>-Xmx</code>. Try ZGC if pauses matter or the worker shares its host (it used 3.5–6.2% more query CPU in my tests). You don’t need to change the collector to try Modern Trino.</p>
+  <p>In a separate <a href="benchmarks.html#heap-cache">December 29 SF1000 test</a>, four clients ran 20 queries on four r9gd.4xlarge workers. Each ZGC heap could grow past its 48 GiB soft target to 100 GiB. The fixed G1 heaps stayed at 64 or 100 GiB per worker.</p>
+  <figure id="worker-rss" aria-labelledby="rss-title" hidden>
+    <figcaption class="spread">
+      <span id="rss-title">Resident memory on four workers</span>
+      <span id="rss-run"></span>
+    </figcaption>
+    <div class="rss-legend">
+      <div class="rss-large"><span>G1, 100 GiB</span><b></b></div>
+      <div class="rss-small"><span>G1, 64 GiB</span><b></b></div>
+      <div class="rss-zgc"><span>ZGC</span><b></b></div>
+    </div>
+    <div class="rss-plot" tabindex="0" role="slider" aria-label="Time relative to the last query finishing, in seconds" aria-valuemin="-182" aria-valuemax="45" aria-valuenow="45" aria-describedby="rss-summary">
+      <div aria-hidden="true">
+        <div class="rss-phase"><span>4 clients</span><span>Idle</span></div>
+        <div class="rss-grid"><span>400</span><span>300</span><span>200</span><span>100</span><span>0</span></div>
+        <div class="rss-idle"></div>
+        <svg viewBox="0 0 227 460" preserveAspectRatio="none">
+          <polyline class="rss-large" vector-effect="non-scaling-stroke"></polyline>
+          <polyline class="rss-small" vector-effect="non-scaling-stroke"></polyline>
+          <polyline class="rss-zgc" vector-effect="non-scaling-stroke"></polyline>
+        </svg>
+        <div class="rss-cursor"><i class="rss-large"></i><i class="rss-small"></i><i class="rss-zgc"></i></div>
+        <div class="rss-ticks"><span>−3 min</span><span>−2 min</span><span>−1 min</span><span>0</span><span>+45 s</span></div>
+      </div>
+    </div>
+    <div class="rss-clock"></div>
+    <p id="rss-summary" aria-live="polite"></p>
+  </figure>
+  <p class="note">The lines show total resident memory (RSS), including memory outside the heap. They line up at the end of the last query (0 s). <a href="data/worker-rss.json" download>Download the one-second samples</a>.</p>
+  <p><strong>The main benchmarks use tuned G1</strong> for peak throughput and single-query latency. TPC-DS took 2.5% longer with ZGC than with 64 GiB G1.</p>
+  <p>On TPC-H, moving from 100 GiB to 64 GiB with G1 cut elapsed time from 131.0 s to <strong>124.2 s</strong>. ZGC took <strong>123.8 s</strong>. Most of the gain came from leaving more room for the page cache.</p>
+  <table id="collector-comparison">
+    <caption>December 29, SF1000 on four workers. Peak RSS is the highest sampled total across both four-client runs.</caption>
+    <thead><tr><th scope="col">Measurement</th><th scope="col">G1<span>100&nbsp;GiB</span></th><th scope="col">G1<span>64&nbsp;GiB</span></th><th scope="col">ZGC<span>48&nbsp;GiB soft</span></th></tr></thead>
+    <tbody>
+      <tr><th scope="row">TPC-H</th><td>131.0&nbsp;s</td><td>124.2&nbsp;s</td><td>123.8&nbsp;s</td></tr>
+      <tr><th scope="row">TPC-DS</th><td>154.3&nbsp;s</td><td>149.6&nbsp;s</td><td>153.3&nbsp;s</td></tr>
+      <tr><th scope="row">4 clients, 20 queries</th><td>179.5&nbsp;s</td><td>176.4&nbsp;s</td><td>182.0&nbsp;s</td></tr>
+      <tr><th scope="row">Peak RSS, 4 clients</th><td>416.3&nbsp;GiB</td><td>269.2&nbsp;GiB</td><td>236.5&nbsp;GiB</td></tr>
+      <tr><th scope="row">Longest pause, TPC-DS</th><td>223.31&nbsp;ms</td><td>200.33&nbsp;ms</td><td>0.06&nbsp;ms</td></tr>
+      <tr><th scope="row">Longest pause, 4 clients</th><td>214.32&nbsp;ms</td><td>312.51&nbsp;ms</td><td>0.07&nbsp;ms</td></tr>
+      <tr><th scope="row">NVMe reads per TPC-H pass</th><td>599&nbsp;GB</td><td>110&nbsp;GB</td><td>3&nbsp;GB</td></tr>
+      <tr><th scope="row">Heap returned after 45 s idle</th><td>0&nbsp;GiB</td><td>0&nbsp;GiB</td><td>73–81&nbsp;GiB</td></tr>
+    </tbody>
+  </table>
+  <p class="note">With four clients, 64 GiB G1 ran out of space to copy live objects 61 times and needed two full collections. ZGC had no allocation stalls or full collections. Its shorter pauses didn’t improve <a href="benchmarks.html#heap-pauses">query p95</a>.</p>
+  <h3>Worker JVM settings</h3>
+  <p>For fixed G1, set <code>-Xms</code> equal to <code>-Xmx</code> and use <code>-XX:+AlwaysPreTouch</code> and <code>-XX:G1HeapRegionSize=32M</code>. Size the heap for peak concurrency.</p>
+  <p>For ZGC, replace the collector and heap settings in the worker’s <code>etc/jvm.config</code>. These values are for the 128 GiB workers in the test. The coordinator kept G1.</p>
+  <pre><code>-XX:+UseZGC
+-XX:+ZUncommit
+-XX:ZUncommitDelay=5
+-XX:SoftMaxHeapSize=48G
+-Xmx100G</code></pre>
+  <p>Set <code>-Xmx</code> to fit the host, allowing for memory outside the heap. ZGC can’t shrink below the initial heap size. Remove or lower any <code>-Xms</code> or <code>-XX:InitialRAMPercentage</code> setting that pins the heap at its maximum. The five-second delay controls when unused pages become eligible for release.</p>
+  <p>On a tight heap, test for allocation stalls first. In the <a href="benchmarks.html#single-heaps">single-machine test</a>, fixed 16 GiB ZGC recorded 852 stalls per pass.</p>
+</section>
+  </article>
+</div>
+</main>
+<footer><div class="wrap"><a class="brand" href="index.html"><img src="assets/trino.svg" width="24" height="36" alt="">Modern Trino</a><nav aria-label="Footer"><a href="index.html">Overview</a>
+      <a href="benchmarks.html">Benchmarks</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="configuration.html" aria-current="page">Configuration</a>
+      <a href="about.html">About</a></nav><a href="#main">Back to top ↑</a></div></footer>
+</body>
+</html>

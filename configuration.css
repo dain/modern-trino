@@ -1,0 +1,104 @@
+#worker-rss {
+  --cut: 80.1762%; /* 182 seconds of queries, followed by 45 seconds idle. */
+  margin: 24px 0 12px;
+  padding: 20px 24px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--body);
+}
+#worker-rss[hidden] {display: none}
+#worker-rss .spread {gap: 8px 14px}
+#worker-rss figcaption {color: var(--ink);font-size: 17px;font-weight: 600}
+#rss-run button {font-size: 14px;padding: 5px 12px}
+.rss-large {--trace: var(--quiet)}
+.rss-small {--trace: var(--pass)}
+.rss-zgc {--trace: var(--accent)}
+.rss-legend {display: grid;grid-template-columns: repeat(3,1fr);margin: 20px 0 0;gap: 8px}
+.rss-legend>div {display: grid;gap: 3px}
+.rss-legend span {display: flex;gap: 7px;align-items: center;color: var(--body);font-size: 14px;font-weight: 550}
+.rss-legend span::before {content: "";width: 19px;border-top: 3px solid var(--trace);flex: none}
+.rss-small span::before {border-top-style: dashed}
+.rss-legend b {font: 550 19px/1.4 var(--mono);color: var(--trace)}
+.rss-plot {position: relative;margin: 48px 4px 34px 36px;height: 220px;cursor: crosshair;touch-action: pan-y;user-select: none}
+.rss-plot:focus-visible {outline: 2px solid var(--accent);outline-offset: 5px}
+.rss-plot>div {pointer-events: none}
+.rss-plot svg {position: absolute;inset: 0;width: 100%;height: 100%;fill: none}
+.rss-plot polyline {stroke: var(--trace);stroke-width: 2.5;stroke-linejoin: round}
+.rss-plot .rss-small {stroke-dasharray: 6 4}
+.rss-plot .rss-zgc {stroke-width: 3}
+.rss-idle {position: absolute;inset: 0 0 0 var(--cut);background: color-mix(in srgb,var(--accent) 7%,transparent);border-left: 1px dashed var(--accent)}
+.rss-grid,.rss-phase,.rss-ticks {position: absolute;inset-inline: 0;color: var(--quiet);font: 12px/1.3 var(--mono)}
+.rss-grid {inset-block: 13.0435% 0;display: flex;flex-direction: column;justify-content: space-between}
+.rss-grid span {width: 30px;height: 0;text-align: right;line-height: 0;margin-left: -38px}
+.rss-grid span::after {content: "";position: absolute;left: 0;right: 0;border-top: 1px solid var(--line)}
+.rss-phase {display: grid;grid-template-columns: var(--cut) 1fr;top: -23px;font-family: inherit;font-size: 14px;font-weight: 550;text-align: center}
+.rss-phase span:last-child {color: var(--accent)}
+.rss-ticks {top: calc(100% + 8px)}
+.rss-ticks span {position: absolute;transform: translateX(-50%)}
+.rss-ticks span:first-child {left: 0;transform: none}
+.rss-ticks span:nth-child(2) {left: 27.3128%}
+.rss-ticks span:nth-child(3) {left: 53.7445%}
+.rss-ticks span:nth-child(4) {left: var(--cut)}
+.rss-ticks span:last-child {right: 0;transform: none}
+.rss-cursor {position: absolute;inset-block: 0;width: 1px;background: var(--stock)}
+.rss-cursor i {position: absolute;width: 10px;height: 10px;box-sizing: border-box;border: 2px solid var(--paper);border-radius: 50%;background: var(--trace);transform: translate(-50%,-50%)}
+.rss-clock {text-align: center;color: var(--quiet);font-size: 14px;font-variant-numeric: tabular-nums}
+#rss-summary {max-width: none;padding-top: 13px;margin-top: 14px;border-top: 1px solid var(--line);font-size: 15px;line-height: 1.5}
+#collector-comparison td {white-space: nowrap}
+#collector-comparison thead th {vertical-align: bottom}
+#collector-comparison thead span {display: block;color: var(--quiet);font-size: .94em}
+#collector-comparison th:first-child {padding-left: 0}
+#collector-comparison :is(th,td):last-child {padding-right: 0}
+@media(max-width: 600px) {
+  #worker-rss {padding: 15px 12px}
+  #worker-rss figcaption {font-size: 16px}
+  #rss-run button {font-size: 13px;padding: 4px 10px}
+  .rss-legend {gap: 4px;margin-top: 14px;grid-template-columns: 1fr 1fr 1.1fr}
+  .rss-legend span {font-size: 12px;gap: 4px;line-height: 1.2}
+  .rss-legend span::before {width: 11px}
+  .rss-legend b {font-size: clamp(12px,3.6vw,16px)}
+  .rss-plot {height: 185px;margin-left: 28px;margin-top: 42px}
+  .rss-grid,.rss-ticks {font-size: 11px}
+  .rss-clock,#rss-summary {font-size: 13px}
+  #collector-comparison :is(th,td) {padding-inline: 4px}
+}
+@media(max-width: 370px) {
+  .rss-legend span {font-size: 11px}
+  .rss-legend {grid-template-columns: 1.1fr 1fr .9fr}
+  .rss-ticks {font-size: 10px}
+  #collector-comparison :is(th,td) {font-size: 10.5px;padding-inline: 3px}
+}
+.code-block {position: relative;margin: 24px 0}
+.code-block pre {margin: 0;padding-right: 54px}
+.copy-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--quiet);
+  background: transparent;
+  transition: color .15s, background-color .15s, border-color .15s;
+}
+.copy-btn:hover,
+.copy-btn:focus-visible {
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--line);
+}
+.copy-btn.copied {
+  color: var(--pass);
+  background: var(--surface);
+  border-color: color-mix(in srgb,var(--pass) 45%,var(--line));
+}
+.copy-btn svg {width: 16px;height: 16px;display: block}
+@media(max-width: 650px) {
+  .code-block pre {padding-right: 46px !important}
+  .copy-btn {top: 8px;right: 8px;width: 30px;height: 30px}
+}

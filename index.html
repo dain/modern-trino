@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modern Trino</title>
+  <meta name="description" content="I wrote Trino’s original execution engine. What would I do differently today? Here’s what I built, what got faster, and what happened at 10 TB.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Modern Trino">
+  <meta property="og:title" content="Modern Trino">
+  <meta property="og:description" content="I wrote Trino’s original execution engine. What would I do differently today? Here’s what I built, what got faster, and what happened at 10 TB.">
+  <meta property="og:image" content="https://dain.github.io/modern-trino/assets/modern-trino-rabbit.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Trino rabbit centered between curved pink and navy stripes.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://dain.github.io/modern-trino/assets/modern-trino-rabbit.png">
+  <link rel="image_src" href="https://dain.github.io/modern-trino/assets/modern-trino-rabbit.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/trino-stripes-icon.png">
+  <link rel="icon" href="assets/trino.svg">
+  <link rel="preload" href="assets/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=2bce4878">
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('trino-v2-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') } catch {}</script>
+  <script defer src="app.js?v=9557cb56"></script>
+  <script defer src="analytics.js?v=9b31a752"></script>
+</head>
+<body data-page="index">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap mast">
+    <a class="brand" href="index.html" aria-label="Modern Trino home"><img src="assets/trino.svg" width="31" height="46" alt="">Trino</a>
+    <nav aria-label="Primary" id="menu">
+      <a href="index.html" aria-current="page">Overview</a>
+      <a href="benchmarks.html">Benchmarks</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="configuration.html">Configuration</a>
+      <a href="about.html">About</a>
+    </nav>
+    <div class="tools">
+      <a class="repo" href="https://github.com/trinodb/trino/issues/33101" aria-label="Tracking issue #33101 for Trino engine modernization on GitHub" title="Trino engine modernization #33101"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.4-1.34-1.77-1.34-1.77-1.09-.74.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.08 1.83 2.82 1.3 3.51.99.11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.4 11.4 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.3c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg>Tracking issue</a>
+      <button class="icon" id="theme" aria-label="Use dark theme"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path class="moon" d="M21 14A9.3 9.3 0 0 1 10 3a9.25 9.25 0 1 0 11 11Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g></svg></button>
+      <button id="toggle" class="icon" aria-label="Navigation" aria-expanded="false" aria-controls="menu"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main" class="wrap">
+<div class="byline">
+  <span>Experimental work by <a href="https://github.com/dain/trino" aria-label="Dain Sundstrom’s Trino repository on GitHub" title="Dain’s Trino repository on GitHub">Dain Sundstrom<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.4-1.34-1.77-1.34-1.77-1.09-.74.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.08 1.83 2.82 1.3 3.51.99.11-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.11-3.18 0 0 1.01-.32 3.3 1.23a11.4 11.4 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.62-5.49 5.92.43.38.82 1.11.82 2.24v3.3c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/></svg></a></span>
+  <a href="https://www.linkedin.com/in/dainsundstrom/" aria-label="LinkedIn profile for Dain Sundstrom" title="Dain Sundstrom on LinkedIn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M1.77 0h20.46A1.77 1.77 0 0 1 24 1.77v20.46A1.77 1.77 0 0 1 22.23 24H1.77A1.77 1.77 0 0 1 0 22.23V1.77A1.77 1.77 0 0 1 1.77 0ZM5.34 3.29a2.06 2.06 0 1 0 0 4.12 2.06 2.06 0 0 0 0-4.12ZM3.56 8.98h3.56v11.46H3.56ZM9.35 8.98h3.41v1.57h.05c.47-.9 1.63-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35Z"/></svg></a>
+</div>
+<section class="hero" aria-labelledby="title">
+  <div class="lead">
+    <h1 id="title">Modern Trino</h1>
+    <p>I wrote Trino’s original execution engine. I wanted to see how fast Trino could be if I designed a new one around state&#8209;of&#8209;the&#8209;art database algorithms and data structures. <a href="about.html#how-it-started">Here’s how I got&nbsp;started.</a></p>
+    <p>Many of my experimental changes are already in Trino. Whether to adopt the full design is <a href="about.html#in-trino">up to the community</a>.</p>
+    <div class="actions"><a href="benchmarks.html" class="primary" id="benchmark-link">Explore benchmarks</a><a class="secondary" href="architecture.html">Inside the engine</a></div>
+  </div>
+  <figure id="comparison" aria-label="Modern Trino and Trino 484 benchmark comparison">
+    <div class="comparison-controls"><div id="machine"></div><div id="workload"></div></div>
+    <div id="comparison-result" aria-live="polite" aria-atomic="true"></div>
+    <figcaption><span id="run-context"></span> <a id="run-link" href="benchmarks.html">See benchmark details</a></figcaption>
+    <noscript>Open the <a href="benchmarks.html#method">benchmark downloads</a> for the timings.</noscript>
+  </figure>
+</section>
+<section class="home-section" id="changes">
+  <h2>Inside the engine</h2>
+  <p>For grouping, sorting and filtering, I built on <a href="about.html#earlier-work">earlier work by Trino contributors</a>. I tested the Cascades optimizer and V2 execution engine together on one machine and with <a href="#ten-terabytes">10&nbsp;TB on eight workers</a>.</p>
+  <nav class="chapters-nav" aria-label="Architecture"><a href="architecture.html">Query walkthrough</a><a href="internals.html">Engine details</a><a href="beyond.html">Beyond the benchmarks</a></nav>
+  <div class="chapters">
+    <div class="chapter">
+      <svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="var(--stock)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+        <path d="M20 13V20H7V28 M20 20H33V28 M2 28H12V37H2Z M28 28H38V37H28Z"/><path d="M14 2H26V13H14Z" stroke="var(--pink)" fill="var(--pink)"/>
+      </svg>
+      <div><h3><a href="internals.html#planner">Cascades optimizer</a></h3>
+      <p>Cascades reorders joins, decorrelates subqueries and combines repeated scans. In a <a href="benchmarks.html#fusion-test">TPC-DS q88 test</a>, one scan replaced eight and the query ran <strong>6.1× faster</strong>. With experimental <a href="beyond.html#adaptive">adaptive query optimization</a>, Cascades can use actual row counts to replan the rest of a query.</p></div>
+    </div>
+    <div class="chapter">
+      <svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="var(--stock)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 6H11V34H3Z M29 6H37V34H29Z M11 20H16 M24 20H29"/><path d="M16 12H24V28H16Z" stroke="var(--pink)" fill="var(--pink)"/>
+      </svg>
+      <div><h3><a href="internals.html#execution">Push-based execution and memory</a></h3>
+      <p>V2 pushes batches through each pipeline. In an earlier test with fixed memory budgets and spill off, all 168 queries finished in a <a href="benchmarks.html#small-heap">16 GiB heap</a> with <strong>18.62 GiB peak RSS</strong>. In a separate SF1000 test, <a href="benchmarks.html#heap-cache">cutting the G1 heap from 100 to 64 GiB</a> left more room for the page cache. TPC-H disk reads fell from 599 GB to 110 GB.</p></div>
+    </div>
+    <div class="chapter">
+      <svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="var(--stock)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+        <path d="M15 15L9 9 M25 15L31 9 M15 25L9 31 M25 25L31 31 M2 2H9V9H2Z M31 2H38V9H31Z M2 31H9V38H2Z M31 31H38V38H31Z"/><path d="M14 14H26V26H14Z" stroke="var(--pink)" fill="var(--pink)"/>
+      </svg>
+      <div><h3><a href="beyond.html#control-plane">Push-based HTTP/2 control plane</a></h3>
+      <p>Trino has merged all three parts of the V2 control plane. Workers stream task updates over HTTP/2. The benchmark build didn’t use this control plane. In one test with five JVMs on one host, 22 short queries went from <strong>2.0 to 1.2 seconds</strong>. At 64 clients, coordinator CPU per query fell 8–11%. At 128 clients the advantage was gone.</p></div>
+    </div>
+    <div class="chapter">
+      <svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="var(--stock)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+        <path d="M2 4H15V17H2Z M25 23H38V36H25Z M20 10H31V17 M26 12L31 17L36 12"/><path d="M6 23H17V34H6Z" stroke="var(--pink)" fill="var(--pink)"/>
+      </svg>
+      <div><h3><a href="internals.html#work-movement">Task movement and rebalancing</a></h3>
+      <p>In <a href="beyond.html#movement">simulated Spot departures</a> on a separate branch, a worker handed off a join and was free after a median of <strong>12.3 seconds</strong>, 14.3 at worst. In another test, moving one task during SF1000 TPC-H q18 made the query <strong>22–40% slower</strong>. Both tests ran on one machine. I also tested <a href="beyond.html#rebalancing">rebalancing a running query</a> when workers join.</p></div>
+    </div>
+    <div class="chapter">
+      <svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="var(--stock)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+        <path d="M2 7H38V16H2Z M11 7V16 M20 7V16 M29 7V16 M7 19V22L11 27 M25 19V22L20 27"/><path d="M6 27H24V36H6Z M15 27V36" stroke="var(--pink)" fill="var(--pink)"/>
+      </svg>
+      <div><h3><a href="internals.html#aggregation">Flat operators and SIMD</a></h3>
+      <p>Flat arrays keep keys together for batched probes. SIMD filters test multiple rows per instruction. The <a href="beyond.html#batch-compiler">batch compiler</a> tries a new loop on a few batches and switches when it measures a speedup.</p></div>
+    </div>
+    <div class="chapter">
+      <svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="var(--stock)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 11H36L29 4 M36 11L29 18 M37 29H4L11 22 M4 29L11 36"/><path d="M14 7H21V15H14Z M19 25H26V33H19Z" stroke="var(--pink)" fill="var(--pink)"/>
+      </svg>
+      <div><h3><a href="internals.html#exchange">Remote exchange</a></h3>
+      <p>On four workers at SF1000, packing cut exchange bytes by <strong>45% on TPC-H</strong> and <strong>41% on TPC-DS</strong> relative to uncompressed pages. The server side of <a href="beyond.html#streams">HTTP/2 streaming</a> has merged. The client that grants senders credit in bytes is still in draft.</p></div>
+    </div>
+    <div class="chapter">
+      <svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="var(--stock)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 9C4 1 36 1 36 9S4 17 4 9V30C4 38 36 38 36 30V9 M4 19C4 27 36 27 36 19"/><path d="M24 27H30V31H24Z" stroke="var(--pink)" fill="var(--pink)"/>
+      </svg>
+      <div><h3><a href="internals.html#disk-cache">Native Local Disk Cache</a></h3>
+      <p>After a <a href="benchmarks.html#local-cache">cold restart</a> with five million pages on NVMe, the cache accepted writes in <strong>1.3 seconds</strong> using <strong>30 MB of heap</strong>. It supports CRC32C checksums and AES-256-GCM encryption.</p></div>
+    </div>
+    <div class="chapter">
+      <svg class="glyph" viewBox="0 0 40 40" fill="none" stroke="var(--stock)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+        <path d="M10 3H6V14Q6 20 2 20Q6 20 6 26V37H10 M30 3H34V14Q34 20 38 20Q34 20 34 26V37H30 M14 14H19V33H14Z"/><path d="M22 7H27V33H22Z" stroke="var(--pink)" fill="var(--pink)"/>
+      </svg>
+      <div><h3><a href="beyond.html#variant">Iceberg and shredded VARIANT</a></h3>
+      <p>Trino reads typed fields directly from Parquet in Iceberg v3 tables. In <a href="beyond.html#variant">microbenchmarks</a> where every row fit the schema, computed projections ran <strong>15–46× faster</strong> and filters ran <strong>68–366× faster</strong>.</p></div>
+    </div>
+  </div>
+</section>
+<section class="home-section" id="results">
+  <div class="spread"><h2>One machine, nine engines</h2><div id="metric"></div></div>
+  <p>Each engine read Parquet from memory on a 32-vCPU Graviton5 machine (r9g.8xlarge). DuckDB, DataFusion and Polars read files directly. Modern Trino, Trino 484, StarRocks, Apache Doris and Presto C++ used Iceberg.</p>
+  <div id="single-preview" aria-live="polite">
+    <div class="note" id="single-context">
+      <p id="time-context"><span id="single-total"></span> <span id="time-settings"></span></p>
+      <p id="rss-context" aria-hidden="true">Both Trino builds ran with a fixed 128 GiB heap. The separate 16 GiB test used the December 30 build.</p>
+    </div>
+    <div id="engine-comparison" class="suite-charts"></div>
+    <p class="note" id="result-note"></p>
+  </div>
+  <div class="result-links"><a href="benchmarks.html#engine-settings">See engine settings</a><a href="benchmarks.html#queries">Inspect individual queries</a><a href="benchmarks.html?memory-suite=tpcds#rss">See memory measurements</a></div>
+</section>
+<section class="home-section" id="distributed">
+  <h2>Four workers, 1 TB</h2>
+  <p>At SF1000 on warm NVMe, each cluster had 64 worker vCPUs and a separate 16-vCPU coordinator. Trino 484 used 100 GiB per worker in both comparisons.</p>
+  <table class="ratios"><caption>Modern Trino speedup over Trino 484</caption>
+    <thead><tr><th>Modern heap per worker</th><th>TPC-H</th><th>TPC-DS</th></tr></thead>
+    <tbody><tr><th scope="row"><a href="benchmarks.html?build=fixed&amp;cpu=64#clusters">100 GiB, equal heaps</a></th><td>2.55×</td><td>4.30×</td></tr>
+    <tr><th scope="row"><a href="benchmarks.html?build=latest&amp;cpu=64#clusters">64 GiB, tuned</a></th><td>2.75×</td><td>4.42×</td></tr></tbody>
+  </table>
+  <p>The charts below use the tuned heap. The Presto C++ total includes <a href="benchmarks.html#presto-cluster">one incorrect result on TPC-DS q21</a>.</p>
+  <div id="cluster-comparison" class="suite-charts"></div>
+  <p class="note" id="cluster-note"></p>
+  <div class="result-links"><a href="benchmarks.html?workload=tpch&amp;cpu=64#clusters">Compare worker counts</a><a href="benchmarks.html?workload=tpcds&amp;cpu=64&amp;build=latest#cluster-checks">Review settings and checksums</a></div>
+</section>
+<section class="home-section" id="ten-terabytes">
+  <h2>Eight workers, 10 TB</h2>
+  <p>Modern Trino finished <strong>all 125 queries in every pass</strong>. Across both suites and all three cache modes, Modern had the lowest total time and geometric mean of the four ranked engines. On warm NVMe, it ran the common queries <strong>3.73× faster on TPC&#8209;H</strong> and <strong>4.24× faster on TPC&#8209;DS</strong> than Trino 484. Each cluster had 256 worker vCPUs and 2 TiB of memory.</p>
+  <div id="ten-comparison" class="suite-charts"></div>
+  <p class="note">The totals cover queries finished by Modern, Trino 484, StarRocks and Doris. Modern Trino and Doris completed all 125 queries with data caches off. StarRocks ran out of memory on <a href="benchmarks.html?ten-cache=s3#ten-exclusions">q05 and q18</a>, and Trino 484 on q18.</p>
+  <div class="result-links"><a href="benchmarks.html#sf10000">Compare all 10 TB runs</a><a href="benchmarks.html?ten-cache=s3#ten-cold">Why the results differ on S3</a><a href="benchmarks.html#ten-queries">Inspect individual queries</a></div>
+</section>
+<section class="home-section last" id="try">
+  <h2>Try it in Trino</h2>
+  <div class="paths">
+    <div><h3><a href="configuration.html#try">Try Modern Trino locally</a></h3>
+      <p>Start the Docker image, load 10 GB of sample data, and run the same query with the new and old engines.</p></div>
+    <div><h3><a href="configuration.html#session">Use your own cluster</a></h3>
+      <p>V2 and Cascades are experimental and off by default. Check <a href="configuration.html#preview">what’s in upstream Trino</a> before you configure the cluster.</p></div>
+  </div>
+  <p class="tracking">See <a href="about.html#in-trino">what’s in Trino today</a> or follow <a href="https://github.com/trinodb/trino/issues/33101">Trino issue #33101</a> for the latest changes.</p>
+</section>
+</main>
+<footer><div class="wrap"><a class="brand" href="index.html"><img src="assets/trino.svg" width="24" height="36" alt="">Modern Trino</a><nav aria-label="Footer"><a href="index.html" aria-current="page">Overview</a>
+      <a href="benchmarks.html">Benchmarks</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="configuration.html">Configuration</a>
+      <a href="about.html">About</a></nav><a href="#main">Back to top ↑</a></div></footer>
+</body>
+</html>

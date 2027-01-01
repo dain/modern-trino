@@ -1,0 +1,1763 @@
+{
+  "snapshot": "2026-12-28",
+  "workers": 4,
+  "vcpus": 64,
+  "scaleFactor": 1000,
+  "metric": "Elapsed milliseconds. One cold pass starting with an empty cache and the median of two warm timed passes. Caching enabled throughout. TPC-DS uses the same-build series.",
+  "suites": {
+    "tpch": {
+      "q01": {
+        "modern": {
+          "emptyMs": 8435.0,
+          "warmMs": 3826.5
+        },
+        "starrocks": {
+          "emptyMs": 10930.0,
+          "warmMs": 8965.0
+        },
+        "doris": {
+          "emptyMs": 37257.0,
+          "warmMs": 36195.0
+        }
+      },
+      "q02": {
+        "modern": {
+          "emptyMs": 5277.0,
+          "warmMs": 2541.0
+        },
+        "starrocks": {
+          "emptyMs": 6412.0,
+          "warmMs": 5985.0
+        },
+        "doris": {
+          "emptyMs": 4366.0,
+          "warmMs": 2902.0
+        }
+      },
+      "q03": {
+        "modern": {
+          "emptyMs": 9409.0,
+          "warmMs": 5520.0
+        },
+        "starrocks": {
+          "emptyMs": 8568.0,
+          "warmMs": 6690.5
+        },
+        "doris": {
+          "emptyMs": 13250.0,
+          "warmMs": 11428.0
+        }
+      },
+      "q04": {
+        "modern": {
+          "emptyMs": 6747.0,
+          "warmMs": 4677.5
+        },
+        "starrocks": {
+          "emptyMs": 7086.0,
+          "warmMs": 4281.5
+        },
+        "doris": {
+          "emptyMs": 7054.0,
+          "warmMs": 5654.0
+        }
+      },
+      "q05": {
+        "modern": {
+          "emptyMs": 11337.0,
+          "warmMs": 9564.0
+        },
+        "starrocks": {
+          "emptyMs": 11274.0,
+          "warmMs": 6045.0
+        },
+        "doris": {
+          "emptyMs": 9961.0,
+          "warmMs": 8171.0
+        }
+      },
+      "q06": {
+        "modern": {
+          "emptyMs": 921.0,
+          "warmMs": 403.0
+        },
+        "starrocks": {
+          "emptyMs": 545.0,
+          "warmMs": 299.5
+        },
+        "doris": {
+          "emptyMs": 927.0,
+          "warmMs": 691.0
+        }
+      },
+      "q07": {
+        "modern": {
+          "emptyMs": 6018.0,
+          "warmMs": 4406.0
+        },
+        "starrocks": {
+          "emptyMs": 6513.0,
+          "warmMs": 4717.0
+        },
+        "doris": {
+          "emptyMs": 5494.0,
+          "warmMs": 4988.5
+        }
+      },
+      "q08": {
+        "modern": {
+          "emptyMs": 9323.0,
+          "warmMs": 8363.5
+        },
+        "starrocks": {
+          "emptyMs": 26345.0,
+          "warmMs": 21520.5
+        },
+        "doris": {
+          "emptyMs": 8371.0,
+          "warmMs": 7312.5
+        }
+      },
+      "q09": {
+        "modern": {
+          "emptyMs": 20695.0,
+          "warmMs": 18066.0
+        },
+        "starrocks": {
+          "emptyMs": 15599.0,
+          "warmMs": 13346.0
+        },
+        "doris": {
+          "emptyMs": 20985.0,
+          "warmMs": 20542.0
+        }
+      },
+      "q10": {
+        "modern": {
+          "emptyMs": 7886.0,
+          "warmMs": 6000.5
+        },
+        "starrocks": {
+          "emptyMs": 7112.0,
+          "warmMs": 5904.5
+        },
+        "doris": {
+          "emptyMs": 8638.0,
+          "warmMs": 6946.5
+        }
+      },
+      "q11": {
+        "modern": {
+          "emptyMs": 1925.0,
+          "warmMs": 1564.5
+        },
+        "starrocks": {
+          "emptyMs": 1343.0,
+          "warmMs": 1070.0
+        },
+        "doris": {
+          "emptyMs": 2400.0,
+          "warmMs": 2307.0
+        }
+      },
+      "q12": {
+        "modern": {
+          "emptyMs": 2897.0,
+          "warmMs": 2048.5
+        },
+        "starrocks": {
+          "emptyMs": 2713.0,
+          "warmMs": 2623.5
+        },
+        "doris": {
+          "emptyMs": 3217.0,
+          "warmMs": 2999.5
+        }
+      },
+      "q13": {
+        "modern": {
+          "emptyMs": 7860.0,
+          "warmMs": 5978.0
+        },
+        "starrocks": {
+          "emptyMs": 8868.0,
+          "warmMs": 6660.0
+        },
+        "doris": {
+          "emptyMs": 10519.0,
+          "warmMs": 9456.5
+        }
+      },
+      "q14": {
+        "modern": {
+          "emptyMs": 1361.0,
+          "warmMs": 619.5
+        },
+        "starrocks": {
+          "emptyMs": 1092.0,
+          "warmMs": 986.0
+        },
+        "doris": {
+          "emptyMs": 1530.0,
+          "warmMs": 1122.0
+        }
+      },
+      "q15": {
+        "modern": {
+          "emptyMs": 1256.0,
+          "warmMs": 654.5
+        },
+        "starrocks": {
+          "emptyMs": 652.0,
+          "warmMs": 557.5
+        },
+        "doris": {
+          "emptyMs": 947.0,
+          "warmMs": 929.0
+        }
+      },
+      "q16": {
+        "modern": {
+          "emptyMs": 2174.0,
+          "warmMs": 1730.0
+        },
+        "starrocks": {
+          "emptyMs": 2418.0,
+          "warmMs": 1934.0
+        },
+        "doris": {
+          "emptyMs": 10954.0,
+          "warmMs": 9650.5
+        }
+      },
+      "q17": {
+        "modern": {
+          "emptyMs": 7599.0,
+          "warmMs": 7084.0
+        },
+        "starrocks": {
+          "emptyMs": 9465.0,
+          "warmMs": 8201.5
+        },
+        "doris": {
+          "emptyMs": 5952.0,
+          "warmMs": 5834.5
+        }
+      },
+      "q18": {
+        "modern": {
+          "emptyMs": 24907.0,
+          "warmMs": 23709.5
+        },
+        "starrocks": {
+          "emptyMs": 27541.0,
+          "warmMs": 22715.5
+        },
+        "doris": {
+          "emptyMs": 24538.0,
+          "warmMs": 24836.0
+        }
+      },
+      "q19": {
+        "modern": {
+          "emptyMs": 5033.0,
+          "warmMs": 4831.0
+        },
+        "starrocks": {
+          "emptyMs": 2942.0,
+          "warmMs": 2740.0
+        },
+        "doris": {
+          "emptyMs": 4875.0,
+          "warmMs": 4528.5
+        }
+      },
+      "q20": {
+        "modern": {
+          "emptyMs": 2416.0,
+          "warmMs": 1861.5
+        },
+        "starrocks": {
+          "emptyMs": 1788.0,
+          "warmMs": 1431.0
+        },
+        "doris": {
+          "emptyMs": 2717.0,
+          "warmMs": 2500.5
+        }
+      },
+      "q21": {
+        "modern": {
+          "emptyMs": 19914.0,
+          "warmMs": 18706.5
+        },
+        "starrocks": {
+          "emptyMs": 18525.0,
+          "warmMs": 18646.0
+        },
+        "doris": {
+          "emptyMs": 18334.0,
+          "warmMs": 18055.5
+        }
+      },
+      "q22": {
+        "modern": {
+          "emptyMs": 1925.0,
+          "warmMs": 1737.5
+        },
+        "starrocks": {
+          "emptyMs": 2108.0,
+          "warmMs": 1488.0
+        },
+        "doris": {
+          "emptyMs": 2128.0,
+          "warmMs": 2103.0
+        }
+      }
+    },
+    "tpcds": {
+      "q01": {
+        "modern": {
+          "emptyMs": 3918.0,
+          "warmMs": 636.5
+        },
+        "starrocks": {
+          "emptyMs": 1219.0,
+          "warmMs": 603.0
+        },
+        "doris": {
+          "emptyMs": 1279.0,
+          "warmMs": 689.5
+        }
+      },
+      "q02": {
+        "modern": {
+          "emptyMs": 3920.0,
+          "warmMs": 1019.0
+        },
+        "starrocks": {
+          "emptyMs": 1908.0,
+          "warmMs": 860.0
+        },
+        "doris": {
+          "emptyMs": 2234.0,
+          "warmMs": 1190.5
+        }
+      },
+      "q03": {
+        "modern": {
+          "emptyMs": 1663.0,
+          "warmMs": 371.0
+        },
+        "starrocks": {
+          "emptyMs": 1319.0,
+          "warmMs": 372.0
+        },
+        "doris": {
+          "emptyMs": 1202.0,
+          "warmMs": 441.5
+        }
+      },
+      "q04": {
+        "modern": {
+          "emptyMs": 9922.0,
+          "warmMs": 6340.0
+        },
+        "starrocks": {
+          "emptyMs": 6234.0,
+          "warmMs": 4765.5
+        },
+        "doris": {
+          "emptyMs": 20886.0,
+          "warmMs": 20925.0
+        }
+      },
+      "q05": {
+        "modern": {
+          "emptyMs": 3951.0,
+          "warmMs": 1123.0
+        },
+        "starrocks": {
+          "emptyMs": 1793.0,
+          "warmMs": 1016.5
+        },
+        "doris": {
+          "emptyMs": 2334.0,
+          "warmMs": 1447.5
+        }
+      },
+      "q06": {
+        "modern": {
+          "emptyMs": 1354.0,
+          "warmMs": 488.0
+        },
+        "starrocks": {
+          "emptyMs": 574.0,
+          "warmMs": 272.0
+        },
+        "doris": {
+          "emptyMs": 1314.0,
+          "warmMs": 729.5
+        }
+      },
+      "q07": {
+        "modern": {
+          "emptyMs": 2683.0,
+          "warmMs": 862.5
+        },
+        "starrocks": {
+          "emptyMs": 2609.0,
+          "warmMs": 635.5
+        },
+        "doris": {
+          "emptyMs": 1681.0,
+          "warmMs": 720.0
+        }
+      },
+      "q08": {
+        "modern": {
+          "emptyMs": 1522.0,
+          "warmMs": 559.5
+        },
+        "starrocks": {
+          "emptyMs": 630.0,
+          "warmMs": 176.5
+        },
+        "doris": {
+          "emptyMs": 998.0,
+          "warmMs": 873.0
+        }
+      },
+      "q09": {
+        "modern": {
+          "emptyMs": 6784.0,
+          "warmMs": 5079.0
+        },
+        "starrocks": {
+          "emptyMs": 10886.0,
+          "warmMs": 7907.0
+        },
+        "doris": {
+          "emptyMs": 12855.0,
+          "warmMs": 12422.5
+        }
+      },
+      "q10": {
+        "modern": {
+          "emptyMs": 2045.0,
+          "warmMs": 740.5
+        },
+        "starrocks": {
+          "emptyMs": 436.0,
+          "warmMs": 241.5
+        },
+        "doris": {
+          "emptyMs": 1173.0,
+          "warmMs": 865.0
+        }
+      },
+      "q11": {
+        "modern": {
+          "emptyMs": 4068.0,
+          "warmMs": 3804.0
+        },
+        "starrocks": {
+          "emptyMs": 2391.0,
+          "warmMs": 2402.5
+        },
+        "doris": {
+          "emptyMs": 20559.0,
+          "warmMs": 20564.5
+        }
+      },
+      "q12": {
+        "modern": {
+          "emptyMs": 877.0,
+          "warmMs": 347.0
+        },
+        "starrocks": {
+          "emptyMs": 248.0,
+          "warmMs": 131.5
+        },
+        "doris": {
+          "emptyMs": 579.0,
+          "warmMs": 444.5
+        }
+      },
+      "q13": {
+        "modern": {
+          "emptyMs": 2839.0,
+          "warmMs": 961.5
+        },
+        "starrocks": {
+          "emptyMs": 1577.0,
+          "warmMs": 720.0
+        },
+        "doris": {
+          "emptyMs": 2031.0,
+          "warmMs": 1170.5
+        }
+      },
+      "q14a": {
+        "modern": {
+          "emptyMs": 5899.0,
+          "warmMs": 4352.5
+        },
+        "starrocks": {
+          "emptyMs": 3985.0,
+          "warmMs": 3427.0
+        },
+        "doris": {
+          "emptyMs": 5679.0,
+          "warmMs": 5194.0
+        }
+      },
+      "q14b": {
+        "modern": {
+          "emptyMs": 5369.0,
+          "warmMs": 4203.0
+        },
+        "starrocks": {
+          "emptyMs": 3183.0,
+          "warmMs": 2979.5
+        },
+        "doris": {
+          "emptyMs": 5052.0,
+          "warmMs": 5057.5
+        }
+      },
+      "q15": {
+        "modern": {
+          "emptyMs": 824.0,
+          "warmMs": 511.0
+        },
+        "starrocks": {
+          "emptyMs": 376.0,
+          "warmMs": 341.0
+        },
+        "doris": {
+          "emptyMs": 447.0,
+          "warmMs": 419.5
+        }
+      },
+      "q16": {
+        "modern": {
+          "emptyMs": 1856.0,
+          "warmMs": 546.5
+        },
+        "starrocks": {
+          "emptyMs": 1676.0,
+          "warmMs": 631.5
+        },
+        "doris": {
+          "emptyMs": 1376.0,
+          "warmMs": 655.5
+        }
+      },
+      "q17": {
+        "modern": {
+          "emptyMs": 2690.0,
+          "warmMs": 1074.0
+        },
+        "starrocks": {
+          "emptyMs": 1431.0,
+          "warmMs": 1333.0
+        },
+        "doris": {
+          "emptyMs": 2597.0,
+          "warmMs": 2167.5
+        }
+      },
+      "q18": {
+        "modern": {
+          "emptyMs": 2610.0,
+          "warmMs": 1352.0
+        },
+        "starrocks": {
+          "emptyMs": 2201.0,
+          "warmMs": 611.0
+        },
+        "doris": {
+          "emptyMs": 2126.0,
+          "warmMs": 1085.0
+        }
+      },
+      "q19": {
+        "modern": {
+          "emptyMs": 1349.0,
+          "warmMs": 720.0
+        },
+        "starrocks": {
+          "emptyMs": 907.0,
+          "warmMs": 241.5
+        },
+        "doris": {
+          "emptyMs": 879.0,
+          "warmMs": 696.5
+        }
+      },
+      "q20": {
+        "modern": {
+          "emptyMs": 637.0,
+          "warmMs": 349.5
+        },
+        "starrocks": {
+          "emptyMs": 414.0,
+          "warmMs": 150.5
+        },
+        "doris": {
+          "emptyMs": 368.0,
+          "warmMs": 371.0
+        }
+      },
+      "q21": {
+        "modern": {
+          "emptyMs": 1950.0,
+          "warmMs": 615.0
+        },
+        "starrocks": {
+          "emptyMs": 2628.0,
+          "warmMs": 681.0
+        },
+        "doris": {
+          "emptyMs": 2814.0,
+          "warmMs": 1099.5
+        }
+      },
+      "q22": {
+        "modern": {
+          "emptyMs": 1994.0,
+          "warmMs": 1300.5
+        },
+        "starrocks": {
+          "emptyMs": 2227.0,
+          "warmMs": 603.5
+        },
+        "doris": {
+          "emptyMs": 3708.0,
+          "warmMs": 2696.5
+        }
+      },
+      "q23a": {
+        "modern": {
+          "emptyMs": 7852.0,
+          "warmMs": 7151.5
+        },
+        "starrocks": {
+          "emptyMs": 8689.0,
+          "warmMs": 8185.5
+        },
+        "doris": {
+          "emptyMs": 9991.0,
+          "warmMs": 9606.0
+        }
+      },
+      "q23b": {
+        "modern": {
+          "emptyMs": 7292.0,
+          "warmMs": 6845.0
+        },
+        "starrocks": {
+          "emptyMs": 8493.0,
+          "warmMs": 8231.5
+        },
+        "doris": {
+          "emptyMs": 9858.0,
+          "warmMs": 9854.0
+        }
+      },
+      "q24a": {
+        "modern": {
+          "emptyMs": 5290.0,
+          "warmMs": 3075.0
+        },
+        "starrocks": {
+          "emptyMs": 2221.0,
+          "warmMs": 1725.5
+        },
+        "doris": {
+          "emptyMs": 2668.0,
+          "warmMs": 2261.5
+        }
+      },
+      "q24b": {
+        "modern": {
+          "emptyMs": 3405.0,
+          "warmMs": 3129.5
+        },
+        "starrocks": {
+          "emptyMs": 1788.0,
+          "warmMs": 1528.5
+        },
+        "doris": {
+          "emptyMs": 2316.0,
+          "warmMs": 2199.0
+        }
+      },
+      "q25": {
+        "modern": {
+          "emptyMs": 1760.0,
+          "warmMs": 807.0
+        },
+        "starrocks": {
+          "emptyMs": 1064.0,
+          "warmMs": 704.5
+        },
+        "doris": {
+          "emptyMs": 1996.0,
+          "warmMs": 1551.5
+        }
+      },
+      "q26": {
+        "modern": {
+          "emptyMs": 1183.0,
+          "warmMs": 557.0
+        },
+        "starrocks": {
+          "emptyMs": 1486.0,
+          "warmMs": 371.5
+        },
+        "doris": {
+          "emptyMs": 884.0,
+          "warmMs": 454.0
+        }
+      },
+      "q27": {
+        "modern": {
+          "emptyMs": 1141.0,
+          "warmMs": 628.0
+        },
+        "starrocks": {
+          "emptyMs": 1228.0,
+          "warmMs": 395.0
+        },
+        "doris": {
+          "emptyMs": 1122.0,
+          "warmMs": 568.0
+        }
+      },
+      "q28": {
+        "modern": {
+          "emptyMs": 4202.0,
+          "warmMs": 3218.0
+        },
+        "starrocks": {
+          "emptyMs": 8739.0,
+          "warmMs": 7195.0
+        },
+        "doris": {
+          "emptyMs": 11192.0,
+          "warmMs": 10888.0
+        }
+      },
+      "q29": {
+        "modern": {
+          "emptyMs": 2629.0,
+          "warmMs": 1180.0
+        },
+        "starrocks": {
+          "emptyMs": 1903.0,
+          "warmMs": 1678.5
+        },
+        "doris": {
+          "emptyMs": 3207.0,
+          "warmMs": 3002.5
+        }
+      },
+      "q30": {
+        "modern": {
+          "emptyMs": 1088.0,
+          "warmMs": 718.5
+        },
+        "starrocks": {
+          "emptyMs": 835.0,
+          "warmMs": 513.5
+        },
+        "doris": {
+          "emptyMs": 1255.0,
+          "warmMs": 1181.0
+        }
+      },
+      "q31": {
+        "modern": {
+          "emptyMs": 2093.0,
+          "warmMs": 1640.0
+        },
+        "starrocks": {
+          "emptyMs": 1026.0,
+          "warmMs": 626.0
+        },
+        "doris": {
+          "emptyMs": 903.0,
+          "warmMs": 787.5
+        }
+      },
+      "q32": {
+        "modern": {
+          "emptyMs": 410.0,
+          "warmMs": 275.0
+        },
+        "starrocks": {
+          "emptyMs": 286.0,
+          "warmMs": 127.0
+        },
+        "doris": {
+          "emptyMs": 531.0,
+          "warmMs": 340.0
+        }
+      },
+      "q33": {
+        "modern": {
+          "emptyMs": 1374.0,
+          "warmMs": 680.0
+        },
+        "starrocks": {
+          "emptyMs": 781.0,
+          "warmMs": 257.0
+        },
+        "doris": {
+          "emptyMs": 1266.0,
+          "warmMs": 896.0
+        }
+      },
+      "q34": {
+        "modern": {
+          "emptyMs": 850.0,
+          "warmMs": 540.5
+        },
+        "starrocks": {
+          "emptyMs": 682.0,
+          "warmMs": 349.5
+        },
+        "doris": {
+          "emptyMs": 605.0,
+          "warmMs": 547.0
+        }
+      },
+      "q35": {
+        "modern": {
+          "emptyMs": 1266.0,
+          "warmMs": 959.0
+        },
+        "starrocks": {
+          "emptyMs": 669.0,
+          "warmMs": 695.5
+        },
+        "doris": {
+          "emptyMs": 996.0,
+          "warmMs": 964.0
+        }
+      },
+      "q36": {
+        "modern": {
+          "emptyMs": 948.0,
+          "warmMs": 704.0
+        },
+        "starrocks": {
+          "emptyMs": 817.0,
+          "warmMs": 389.5
+        },
+        "doris": {
+          "emptyMs": 504.0,
+          "warmMs": 484.0
+        }
+      },
+      "q37": {
+        "modern": {
+          "emptyMs": 1123.0,
+          "warmMs": 720.5
+        },
+        "starrocks": {
+          "emptyMs": 900.0,
+          "warmMs": 551.0
+        },
+        "doris": {
+          "emptyMs": 1377.0,
+          "warmMs": 1275.5
+        }
+      },
+      "q38": {
+        "modern": {
+          "emptyMs": 2004.0,
+          "warmMs": 1830.0
+        },
+        "starrocks": {
+          "emptyMs": 1572.0,
+          "warmMs": 1561.0
+        },
+        "doris": {
+          "emptyMs": 1749.0,
+          "warmMs": 1755.0
+        }
+      },
+      "q39a": {
+        "modern": {
+          "emptyMs": 2447.0,
+          "warmMs": 2158.5
+        },
+        "starrocks": {
+          "emptyMs": 2129.0,
+          "warmMs": 542.5
+        },
+        "doris": {
+          "emptyMs": 667.0,
+          "warmMs": 664.5
+        }
+      },
+      "q39b": {
+        "modern": {
+          "emptyMs": 1385.0,
+          "warmMs": 1327.5
+        },
+        "starrocks": {
+          "emptyMs": 430.0,
+          "warmMs": 430.0
+        },
+        "doris": {
+          "emptyMs": 646.0,
+          "warmMs": 641.0
+        }
+      },
+      "q40": {
+        "modern": {
+          "emptyMs": 1319.0,
+          "warmMs": 458.0
+        },
+        "starrocks": {
+          "emptyMs": 695.0,
+          "warmMs": 138.0
+        },
+        "doris": {
+          "emptyMs": 929.0,
+          "warmMs": 440.5
+        }
+      },
+      "q41": {
+        "modern": {
+          "emptyMs": 142.0,
+          "warmMs": 94.0
+        },
+        "starrocks": {
+          "emptyMs": 84.0,
+          "warmMs": 83.0
+        },
+        "doris": {
+          "emptyMs": 164.0,
+          "warmMs": 164.0
+        }
+      },
+      "q42": {
+        "modern": {
+          "emptyMs": 383.0,
+          "warmMs": 243.0
+        },
+        "starrocks": {
+          "emptyMs": 337.0,
+          "warmMs": 75.0
+        },
+        "doris": {
+          "emptyMs": 225.0,
+          "warmMs": 231.0
+        }
+      },
+      "q43": {
+        "modern": {
+          "emptyMs": 464.0,
+          "warmMs": 418.0
+        },
+        "starrocks": {
+          "emptyMs": 360.0,
+          "warmMs": 299.5
+        },
+        "doris": {
+          "emptyMs": 568.0,
+          "warmMs": 562.5
+        }
+      },
+      "q44": {
+        "modern": {
+          "emptyMs": 3062.0,
+          "warmMs": 2112.5
+        },
+        "starrocks": {
+          "emptyMs": 4074.0,
+          "warmMs": 1778.5
+        },
+        "doris": {
+          "emptyMs": 3187.0,
+          "warmMs": 2818.0
+        }
+      },
+      "q45": {
+        "modern": {
+          "emptyMs": 1005.0,
+          "warmMs": 652.5
+        },
+        "starrocks": {
+          "emptyMs": 1290.0,
+          "warmMs": 1026.5
+        },
+        "doris": {
+          "emptyMs": 692.0,
+          "warmMs": 546.5
+        }
+      },
+      "q46": {
+        "modern": {
+          "emptyMs": 1440.0,
+          "warmMs": 945.0
+        },
+        "starrocks": {
+          "emptyMs": 739.0,
+          "warmMs": 556.0
+        },
+        "doris": {
+          "emptyMs": 872.0,
+          "warmMs": 914.0
+        }
+      },
+      "q47": {
+        "modern": {
+          "emptyMs": 4624.0,
+          "warmMs": 4652.5
+        },
+        "starrocks": {
+          "emptyMs": 2224.0,
+          "warmMs": 1993.5
+        },
+        "doris": {
+          "emptyMs": 2323.0,
+          "warmMs": 2283.5
+        }
+      },
+      "q48": {
+        "modern": {
+          "emptyMs": 1368.0,
+          "warmMs": 804.5
+        },
+        "starrocks": {
+          "emptyMs": 657.0,
+          "warmMs": 654.5
+        },
+        "doris": {
+          "emptyMs": 1015.0,
+          "warmMs": 1026.5
+        }
+      },
+      "q49": {
+        "modern": {
+          "emptyMs": 1707.0,
+          "warmMs": 843.5
+        },
+        "starrocks": {
+          "emptyMs": 1313.0,
+          "warmMs": 377.5
+        },
+        "doris": {
+          "emptyMs": 1771.0,
+          "warmMs": 1163.0
+        }
+      },
+      "q50": {
+        "modern": {
+          "emptyMs": 4443.0,
+          "warmMs": 4577.5
+        },
+        "starrocks": {
+          "emptyMs": 3701.0,
+          "warmMs": 3399.0
+        },
+        "doris": {
+          "emptyMs": 2106.0,
+          "warmMs": 2126.5
+        }
+      },
+      "q51": {
+        "modern": {
+          "emptyMs": 3986.0,
+          "warmMs": 3203.5
+        },
+        "starrocks": {
+          "emptyMs": 2376.0,
+          "warmMs": 2380.5
+        },
+        "doris": {
+          "emptyMs": 53240.0,
+          "warmMs": 53945.0
+        }
+      },
+      "q52": {
+        "modern": {
+          "emptyMs": 276.0,
+          "warmMs": 269.0
+        },
+        "starrocks": {
+          "emptyMs": 77.0,
+          "warmMs": 59.0
+        },
+        "doris": {
+          "emptyMs": 265.0,
+          "warmMs": 251.5
+        }
+      },
+      "q53": {
+        "modern": {
+          "emptyMs": 476.0,
+          "warmMs": 405.5
+        },
+        "starrocks": {
+          "emptyMs": 320.0,
+          "warmMs": 329.0
+        },
+        "doris": {
+          "emptyMs": 502.0,
+          "warmMs": 506.5
+        }
+      },
+      "q54": {
+        "modern": {
+          "emptyMs": 1532.0,
+          "warmMs": 1095.5
+        },
+        "starrocks": {
+          "emptyMs": 661.0,
+          "warmMs": 259.0
+        },
+        "doris": {
+          "emptyMs": 1438.0,
+          "warmMs": 952.0
+        }
+      },
+      "q55": {
+        "modern": {
+          "emptyMs": 588.0,
+          "warmMs": 246.5
+        },
+        "starrocks": {
+          "emptyMs": 330.0,
+          "warmMs": 75.5
+        },
+        "doris": {
+          "emptyMs": 242.0,
+          "warmMs": 226.0
+        }
+      },
+      "q56": {
+        "modern": {
+          "emptyMs": 893.0,
+          "warmMs": 511.0
+        },
+        "starrocks": {
+          "emptyMs": 557.0,
+          "warmMs": 172.5
+        },
+        "doris": {
+          "emptyMs": 1252.0,
+          "warmMs": 890.5
+        }
+      },
+      "q57": {
+        "modern": {
+          "emptyMs": 4910.0,
+          "warmMs": 4418.5
+        },
+        "starrocks": {
+          "emptyMs": 1532.0,
+          "warmMs": 1522.5
+        },
+        "doris": {
+          "emptyMs": 1507.0,
+          "warmMs": 1420.0
+        }
+      },
+      "q58": {
+        "modern": {
+          "emptyMs": 1619.0,
+          "warmMs": 1012.0
+        },
+        "starrocks": {
+          "emptyMs": 352.0,
+          "warmMs": 143.0
+        },
+        "doris": {
+          "emptyMs": 1117.0,
+          "warmMs": 969.5
+        }
+      },
+      "q59": {
+        "modern": {
+          "emptyMs": 1431.0,
+          "warmMs": 1125.5
+        },
+        "starrocks": {
+          "emptyMs": 1396.0,
+          "warmMs": 1270.5
+        },
+        "doris": {
+          "emptyMs": 2380.0,
+          "warmMs": 2363.0
+        }
+      },
+      "q60": {
+        "modern": {
+          "emptyMs": 1212.0,
+          "warmMs": 605.0
+        },
+        "starrocks": {
+          "emptyMs": 618.0,
+          "warmMs": 212.5
+        },
+        "doris": {
+          "emptyMs": 1175.0,
+          "warmMs": 984.0
+        }
+      },
+      "q61": {
+        "modern": {
+          "emptyMs": 840.0,
+          "warmMs": 681.5
+        },
+        "starrocks": {
+          "emptyMs": 482.0,
+          "warmMs": 370.5
+        },
+        "doris": {
+          "emptyMs": 1035.0,
+          "warmMs": 969.5
+        }
+      },
+      "q62": {
+        "modern": {
+          "emptyMs": 1226.0,
+          "warmMs": 673.5
+        },
+        "starrocks": {
+          "emptyMs": 963.0,
+          "warmMs": 655.0
+        },
+        "doris": {
+          "emptyMs": 949.0,
+          "warmMs": 672.0
+        }
+      },
+      "q63": {
+        "modern": {
+          "emptyMs": 412.0,
+          "warmMs": 406.0
+        },
+        "starrocks": {
+          "emptyMs": 323.0,
+          "warmMs": 326.5
+        },
+        "doris": {
+          "emptyMs": 516.0,
+          "warmMs": 502.0
+        }
+      },
+      "q64": {
+        "modern": {
+          "emptyMs": 6204.0,
+          "warmMs": 4129.0
+        },
+        "starrocks": {
+          "emptyMs": 3321.0,
+          "warmMs": 2345.5
+        },
+        "doris": {
+          "emptyMs": 4067.0,
+          "warmMs": 3887.5
+        }
+      },
+      "q65": {
+        "modern": {
+          "emptyMs": 2666.0,
+          "warmMs": 2485.0
+        },
+        "starrocks": {
+          "emptyMs": 2857.0,
+          "warmMs": 2754.0
+        },
+        "doris": {
+          "emptyMs": 3469.0,
+          "warmMs": 3466.0
+        }
+      },
+      "q66": {
+        "modern": {
+          "emptyMs": 1649.0,
+          "warmMs": 675.5
+        },
+        "starrocks": {
+          "emptyMs": 1723.0,
+          "warmMs": 650.5
+        },
+        "doris": {
+          "emptyMs": 1926.0,
+          "warmMs": 860.0
+        }
+      },
+      "q67": {
+        "modern": {
+          "emptyMs": 14157.0,
+          "warmMs": 13645.5
+        },
+        "starrocks": {
+          "emptyMs": 11572.0,
+          "warmMs": 10334.5
+        },
+        "doris": {
+          "emptyMs": 16585.0,
+          "warmMs": 16121.0
+        }
+      },
+      "q68": {
+        "modern": {
+          "emptyMs": 1229.0,
+          "warmMs": 780.0
+        },
+        "starrocks": {
+          "emptyMs": 1056.0,
+          "warmMs": 497.5
+        },
+        "doris": {
+          "emptyMs": 1106.0,
+          "warmMs": 839.5
+        }
+      },
+      "q69": {
+        "modern": {
+          "emptyMs": 1428.0,
+          "warmMs": 1137.0
+        },
+        "starrocks": {
+          "emptyMs": 359.0,
+          "warmMs": 234.0
+        },
+        "doris": {
+          "emptyMs": 1154.0,
+          "warmMs": 962.0
+        }
+      },
+      "q70": {
+        "modern": {
+          "emptyMs": 803.0,
+          "warmMs": 828.0
+        },
+        "starrocks": {
+          "emptyMs": 539.0,
+          "warmMs": 527.5
+        },
+        "doris": {
+          "emptyMs": 1861.0,
+          "warmMs": 1844.5
+        }
+      },
+      "q71": {
+        "modern": {
+          "emptyMs": 1204.0,
+          "warmMs": 906.5
+        },
+        "starrocks": {
+          "emptyMs": 757.0,
+          "warmMs": 250.5
+        },
+        "doris": {
+          "emptyMs": 771.0,
+          "warmMs": 688.5
+        }
+      },
+      "q72": {
+        "modern": {
+          "emptyMs": 3102.0,
+          "warmMs": 1957.0
+        },
+        "starrocks": {
+          "emptyMs": 3139.0,
+          "warmMs": 2644.0
+        },
+        "doris": {
+          "emptyMs": 5035.0,
+          "warmMs": 3606.5
+        }
+      },
+      "q73": {
+        "modern": {
+          "emptyMs": 470.0,
+          "warmMs": 436.0
+        },
+        "starrocks": {
+          "emptyMs": 124.0,
+          "warmMs": 128.0
+        },
+        "doris": {
+          "emptyMs": 380.0,
+          "warmMs": 394.0
+        }
+      },
+      "q74": {
+        "modern": {
+          "emptyMs": 2982.0,
+          "warmMs": 2770.0
+        },
+        "starrocks": {
+          "emptyMs": 2076.0,
+          "warmMs": 1975.5
+        },
+        "doris": {
+          "emptyMs": 20548.0,
+          "warmMs": 20529.5
+        }
+      },
+      "q75": {
+        "modern": {
+          "emptyMs": 4144.0,
+          "warmMs": 3750.0
+        },
+        "starrocks": {
+          "emptyMs": 4106.0,
+          "warmMs": 3683.5
+        },
+        "doris": {
+          "emptyMs": 4571.0,
+          "warmMs": 4394.5
+        }
+      },
+      "q76": {
+        "modern": {
+          "emptyMs": 3957.0,
+          "warmMs": 2604.5
+        },
+        "starrocks": {
+          "emptyMs": 1737.0,
+          "warmMs": 1272.0
+        },
+        "doris": {
+          "emptyMs": 2374.0,
+          "warmMs": 2228.5
+        }
+      },
+      "q77": {
+        "modern": {
+          "emptyMs": 1265.0,
+          "warmMs": 712.5
+        },
+        "starrocks": {
+          "emptyMs": 531.0,
+          "warmMs": 153.0
+        },
+        "doris": {
+          "emptyMs": 879.0,
+          "warmMs": 826.0
+        }
+      },
+      "q78": {
+        "modern": {
+          "emptyMs": 10081.0,
+          "warmMs": 9660.0
+        },
+        "starrocks": {
+          "emptyMs": 13628.0,
+          "warmMs": 13413.5
+        },
+        "doris": {
+          "emptyMs": 11340.0,
+          "warmMs": 10979.5
+        }
+      },
+      "q79": {
+        "modern": {
+          "emptyMs": 1344.0,
+          "warmMs": 1008.0
+        },
+        "starrocks": {
+          "emptyMs": 1018.0,
+          "warmMs": 675.5
+        },
+        "doris": {
+          "emptyMs": 892.0,
+          "warmMs": 926.5
+        }
+      },
+      "q80": {
+        "modern": {
+          "emptyMs": 1424.0,
+          "warmMs": 1079.0
+        },
+        "starrocks": {
+          "emptyMs": 1305.0,
+          "warmMs": 1319.5
+        },
+        "doris": {
+          "emptyMs": 1816.0,
+          "warmMs": 1614.0
+        }
+      },
+      "q81": {
+        "modern": {
+          "emptyMs": 1223.0,
+          "warmMs": 766.0
+        },
+        "starrocks": {
+          "emptyMs": 1037.0,
+          "warmMs": 575.5
+        },
+        "doris": {
+          "emptyMs": 1218.0,
+          "warmMs": 1175.5
+        }
+      },
+      "q82": {
+        "modern": {
+          "emptyMs": 849.0,
+          "warmMs": 850.0
+        },
+        "starrocks": {
+          "emptyMs": 895.0,
+          "warmMs": 749.0
+        },
+        "doris": {
+          "emptyMs": 1662.0,
+          "warmMs": 1669.0
+        }
+      },
+      "q83": {
+        "modern": {
+          "emptyMs": 1308.0,
+          "warmMs": 588.5
+        },
+        "starrocks": {
+          "emptyMs": 84.0,
+          "warmMs": 82.5
+        },
+        "doris": {
+          "emptyMs": 987.0,
+          "warmMs": 951.0
+        }
+      },
+      "q84": {
+        "modern": {
+          "emptyMs": 893.0,
+          "warmMs": 611.0
+        },
+        "starrocks": {
+          "emptyMs": 833.0,
+          "warmMs": 364.0
+        },
+        "doris": {
+          "emptyMs": 984.0,
+          "warmMs": 826.5
+        }
+      },
+      "q85": {
+        "modern": {
+          "emptyMs": 1689.0,
+          "warmMs": 1128.5
+        },
+        "starrocks": {
+          "emptyMs": 1826.0,
+          "warmMs": 538.0
+        },
+        "doris": {
+          "emptyMs": 2298.0,
+          "warmMs": 1777.0
+        }
+      },
+      "q86": {
+        "modern": {
+          "emptyMs": 842.0,
+          "warmMs": 473.5
+        },
+        "starrocks": {
+          "emptyMs": 398.0,
+          "warmMs": 248.0
+        },
+        "doris": {
+          "emptyMs": 931.0,
+          "warmMs": 842.5
+        }
+      },
+      "q87": {
+        "modern": {
+          "emptyMs": 1952.0,
+          "warmMs": 1849.5
+        },
+        "starrocks": {
+          "emptyMs": 1587.0,
+          "warmMs": 1626.0
+        },
+        "doris": {
+          "emptyMs": 1964.0,
+          "warmMs": 1975.5
+        }
+      },
+      "q88": {
+        "modern": {
+          "emptyMs": 2280.0,
+          "warmMs": 970.5
+        },
+        "starrocks": {
+          "emptyMs": 7187.0,
+          "warmMs": 6594.5
+        },
+        "doris": {
+          "emptyMs": 9364.0,
+          "warmMs": 9326.5
+        }
+      },
+      "q89": {
+        "modern": {
+          "emptyMs": 786.0,
+          "warmMs": 775.0
+        },
+        "starrocks": {
+          "emptyMs": 493.0,
+          "warmMs": 355.0
+        },
+        "doris": {
+          "emptyMs": 710.0,
+          "warmMs": 704.5
+        }
+      },
+      "q90": {
+        "modern": {
+          "emptyMs": 1395.0,
+          "warmMs": 374.0
+        },
+        "starrocks": {
+          "emptyMs": 1041.0,
+          "warmMs": 612.0
+        },
+        "doris": {
+          "emptyMs": 999.0,
+          "warmMs": 679.0
+        }
+      },
+      "q91": {
+        "modern": {
+          "emptyMs": 1035.0,
+          "warmMs": 581.0
+        },
+        "starrocks": {
+          "emptyMs": 553.0,
+          "warmMs": 212.0
+        },
+        "doris": {
+          "emptyMs": 896.0,
+          "warmMs": 676.5
+        }
+      },
+      "q92": {
+        "modern": {
+          "emptyMs": 487.0,
+          "warmMs": 252.0
+        },
+        "starrocks": {
+          "emptyMs": 408.0,
+          "warmMs": 89.0
+        },
+        "doris": {
+          "emptyMs": 562.0,
+          "warmMs": 392.5
+        }
+      },
+      "q93": {
+        "modern": {
+          "emptyMs": 1877.0,
+          "warmMs": 1670.0
+        },
+        "starrocks": {
+          "emptyMs": 2646.0,
+          "warmMs": 2232.0
+        },
+        "doris": {
+          "emptyMs": 2650.0,
+          "warmMs": 2528.0
+        }
+      },
+      "q94": {
+        "modern": {
+          "emptyMs": 1098.0,
+          "warmMs": 571.5
+        },
+        "starrocks": {
+          "emptyMs": 1353.0,
+          "warmMs": 449.0
+        },
+        "doris": {
+          "emptyMs": 1140.0,
+          "warmMs": 636.0
+        }
+      },
+      "q95": {
+        "modern": {
+          "emptyMs": 1014.0,
+          "warmMs": 937.0
+        },
+        "starrocks": {
+          "emptyMs": 1056.0,
+          "warmMs": 1045.5
+        },
+        "doris": {
+          "emptyMs": 741.0,
+          "warmMs": 803.5
+        }
+      },
+      "q96": {
+        "modern": {
+          "emptyMs": 828.0,
+          "warmMs": 817.5
+        },
+        "starrocks": {
+          "emptyMs": 936.0,
+          "warmMs": 774.0
+        },
+        "doris": {
+          "emptyMs": 1116.0,
+          "warmMs": 1114.5
+        }
+      },
+      "q97": {
+        "modern": {
+          "emptyMs": 3246.0,
+          "warmMs": 3247.5
+        },
+        "starrocks": {
+          "emptyMs": 2811.0,
+          "warmMs": 2821.0
+        },
+        "doris": {
+          "emptyMs": 2825.0,
+          "warmMs": 3004.0
+        }
+      },
+      "q98": {
+        "modern": {
+          "emptyMs": 473.0,
+          "warmMs": 452.5
+        },
+        "starrocks": {
+          "emptyMs": 243.0,
+          "warmMs": 239.5
+        },
+        "doris": {
+          "emptyMs": 457.0,
+          "warmMs": 453.5
+        }
+      },
+      "q99": {
+        "modern": {
+          "emptyMs": 1476.0,
+          "warmMs": 1027.0
+        },
+        "starrocks": {
+          "emptyMs": 1267.0,
+          "warmMs": 954.5
+        },
+        "doris": {
+          "emptyMs": 1204.0,
+          "warmMs": 1108.0
+        }
+      }
+    }
+  }
+}
